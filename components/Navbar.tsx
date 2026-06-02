@@ -96,7 +96,7 @@ function LockedItem({ href, Icon, label, tooltip }: {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 5, scale: 0.94 }}
             transition={{ duration: 0.12 }}
-            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 rounded-xl text-[11px] whitespace-nowrap z-50 pointer-events-none"
+            className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 rounded-xl text-[11px] whitespace-nowrap z-[300] pointer-events-none"
             style={{
               background: C.card,
               border: `1px solid ${C.border}`,
@@ -151,7 +151,7 @@ const AvatarDropdown = forwardRef<HTMLDivElement, {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.95 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 top-full mt-2.5 w-54 rounded-2xl overflow-hidden z-50"
+            className="absolute right-0 top-full mt-2.5 w-54 rounded-2xl overflow-hidden z-[300]"
             style={{
               background: "rgba(8,13,34,0.96)",
               border: `1px solid ${C.border}`,
@@ -256,7 +256,7 @@ export default function Navbar() {
     : coreNavItems;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 py-3">
+    <div className="fixed top-0 left-0 right-0 z-[200] flex justify-center px-4 py-3">
       <motion.nav
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
