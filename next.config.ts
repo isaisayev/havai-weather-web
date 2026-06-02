@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  reactStrictMode: false,       // dev-də double render/effect aradan qaldırır
+  poweredByHeader: false,       // X-Powered-By header-ini gizlət
+  compiler: {
+    removeConsole: false,
+  },
+  experimental: {
+    serverMinification: true,   // server bundle-ını kiçildir
+  },
 };
 
 export default nextConfig;

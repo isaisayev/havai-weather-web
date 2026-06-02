@@ -1,0 +1,42 @@
+{
+  "name": "HAVAİ",
+  "short_name": "HAVAİ",
+  "description": "AI dəstəkli fərdiləşdirilmiş hava proqnozu tətbiqi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#0ea5e9",
+  "orientation": "portrait-primary",
+  "categories": ["weather", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Proqnoz",
+      "short_name": "Proqnoz",
+      "description": "7 günlük hava proqnozu",
+      "url": "/proqnoz",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "AI Məsləhət",
+      "short_name": "AI",
+      "description": "AI hava məsləhəti",
+      "url": "/ai-meslehet",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    }
+  ]
+}
