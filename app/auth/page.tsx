@@ -8,7 +8,7 @@ import { useApp } from "@/lib/context";
 import { supabase } from "@/lib/supabase";
 import {
   CloudSun, Mail, Lock, Eye, EyeOff, User,
-  ArrowRight, Sparkles, Globe,
+  ArrowRight, Globe,
 } from "lucide-react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -51,7 +51,7 @@ function Field({
 }
 
 export default function AuthPage() {
-  const { lang, setLang, demoLogin } = useApp();
+  const { lang, setLang } = useApp();
   const router = useRouter();
 
   const [tab, setTab]         = useState<Tab>("login");
@@ -114,14 +114,6 @@ export default function AuthPage() {
       options: { redirectTo: `${APP_URL}/sso-callback` },
     });
     if (err) { setError(err.message); setLoading(false); }
-  }
-
-  /* ── Demo login (test) ────────────────────────────────────────────── */
-  async function handleDemo(plan: "free" | "premium" = "free") {
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 400));
-    demoLogin("demo@havai.app", plan === "premium" ? "Demo Premium" : "Demo İstifadəçi", plan);
-    router.push("/hava");
   }
 
   return (
@@ -236,32 +228,6 @@ export default function AuthPage() {
               {az ? "Google ilə daxil ol" : "Continue with Google"}
             </motion.button>
 
-            {/* Divider */}
-            <div className="flex items-center gap-3 my-4">
-              <div className="flex-1 h-px" style={{ background:"rgba(255,255,255,0.07)" }} />
-              <span className="text-[11px]" style={{ color:"rgba(255,255,255,0.22)" }}>
-                {az?"test rejimi":"test mode"}
-              </span>
-              <div className="flex-1 h-px" style={{ background:"rgba(255,255,255,0.07)" }} />
-            </div>
-
-            {/* Demo buttons */}
-            <div className="flex gap-2">
-              <motion.button whileHover={{ scale:1.01 }} whileTap={{ scale:0.98 }}
-                onClick={() => handleDemo("free")} disabled={loading}
-                className="flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
-                style={{ background:"rgba(255,255,255,0.06)", border:"1px solid rgba(255,255,255,0.12)", color:"rgba(238,242,255,0.60)" }}>
-                <Sparkles size={13} strokeWidth={1.8} />
-                Demo
-              </motion.button>
-              <motion.button whileHover={{ scale:1.01 }} whileTap={{ scale:0.98 }}
-                onClick={() => handleDemo("premium")} disabled={loading}
-                className="flex-1 py-2.5 rounded-xl text-sm font-medium cursor-pointer transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
-                style={{ background:"rgba(251,191,36,0.12)", border:"1px solid rgba(251,191,36,0.28)", color:"rgba(251,191,36,0.92)" }}>
-                <Sparkles size={13} strokeWidth={1.8} />
-                Demo Premium
-              </motion.button>
-            </div>
           </div>
         </motion.div>
 
