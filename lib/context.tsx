@@ -25,6 +25,8 @@ export interface SavedCity {
 interface AppContextType {
   theme: "dark" | "light";
   toggleTheme: () => void;
+  unit: "C" | "F";
+  setUnit: (u: "C" | "F") => void;
   lang: Lang;
   setLang: (lang: Lang) => void;
   city: string;
@@ -78,11 +80,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }
 
+  const [unit, setUnitState]       = useState<"C" | "F">("C");
+  const setUnit = (u: "C" | "F") => {
+    setUnitState(u);
+    try { localStorage.setItem("wm_unit", u); } catch {}
+  };
+
   const [lang, setLang]           = useState<Lang>("az");
   const [city, _setCity]          = useState("Bakı");
   const [lat, setLat]             = useState<number | null>(null);
   const [lon, setLon]             = useState<number | null>(null);
-  const [weather, setWeather]         = useState<WeatherData | null>(() => searchCity("Bakı"));
+  const [weather, setWeather]         = useState<WeatherData | null>(null);
   const [isLoading, setIsLoading]     = useState(false);
   const [weatherError, setWeatherError] = useState<string | null>(null);
 
@@ -230,15 +238,34 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const lsLang = localStorage.getItem("wm_lang") as Lang | null;
-      const lsCity = localStorage.getItem("wm_city");
+      const lsLang  = localStorage.getItem("wm_lang") as Lang | null;
+      const lsCity  = localStorage.getItem("wm_city");
+      const lsLatS  = localStorage.getItem("wm_lat");
+      const lsLonS  = localStorage.getItem("wm_lon");
+      const lsTheme = localStorage.getItem("wm_theme");
+      const raw     = localStorage.getItem("havai-demo-user");
+
+      const lsUnit  = localStorage.getItem("wm_unit");
       if (lsLang === "az" || lsLang === "en") setLang(lsLang);
       if (lsCity) _setCity(lsCity);
-      const lsTheme = localStorage.getItem("wm_theme");
       if (lsTheme === "dark" || lsTheme === "light") setTheme(lsTheme);
-      // Demo istifadəçini mount-dan sonra oxu (SSR/client mismatch-dən qaçmaq üçün)
-      const raw = localStorage.getItem("havai-demo-user");
+      if (lsUnit === "C" || lsUnit === "F") setUnitState(lsUnit);
       if (raw) setMockUser(JSON.parse(raw));
+
+      // Keşlənmiş koordinatlar varsa — birbaşa onlardan yüklə.
+      // Bu, yenilənmədə "Bakı → IP → real" flash-ını aradan qaldırır.
+      const cachedLat = lsLatS ? parseFloat(lsLatS) : NaN;
+      const cachedLon = lsLonS ? parseFloat(lsLonS) : NaN;
+      if (!isNaN(cachedLat) && !isNaN(cachedLon)) {
+        setLat(cachedLat); setLon(cachedLon);
+        skipNextCityLoad.current = true;
+        const currentLang = (lsLang === "az" || lsLang === "en") ? lsLang : "az";
+        setIsLoading(true);
+        fetchWeather({ lat: cachedLat, lon: cachedLon }, currentLang).then(data => {
+          if (data) { setWeather(data); setWeatherError(null); _setCity(data.current.city); }
+          setIsLoading(false);
+        });
+      }
     } catch {}
   }, []);
 
@@ -251,18 +278,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [city, lang, loadWeather]);
 
   useEffect(() => {
-    if (!navigator?.geolocation) return;
+    const applyCoords = (la: number, lo: number) => {
+      setLat(la); setLon(lo);
+      try { localStorage.setItem("wm_lat", String(la)); localStorage.setItem("wm_lon", String(lo)); } catch {}
+      setIsLoading(true);
+      fetchWeather({ lat: la, lon: lo }, lang).then((data) => {
+        if (data) { setWeather(data); setWeatherError(null); skipNextCityLoad.current = true; _setCity(data.current.city); }
+        setIsLoading(false);
+      });
+    };
+
+    // GPS uğursuz olanda: keşlənmiş koordinat yoxdursa IP fallback-ə düş.
+    // Keş varsa (localStorage effektindən artıq yüklənib) — IP-yə getmə,
+    // çünki IP şəhər adı (Karaköy/Istanbul) istifadəçinin real GPS yerindən fərqli ola bilər.
+    const ipFallback = async () => {
+      try {
+        const hasCache = !isNaN(parseFloat(localStorage.getItem("wm_lat") ?? ""));
+        if (hasCache) return;
+        const res = await fetch("/api/geo");
+        const data = await res.json();
+        if (data?.available) applyCoords(data.lat, data.lon);
+      } catch {}
+    };
+
+    if (!navigator?.geolocation) { ipFallback(); return; }
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setLat(latitude); setLon(longitude);
-        setIsLoading(true);
-        fetchWeather({ lat: latitude, lon: longitude }, lang).then((data) => {
-          if (data) { setWeather(data); setWeatherError(null); skipNextCityLoad.current = true; _setCity(data.current.city); }
-          setIsLoading(false);
-        });
-      },
-      () => {},
+      (pos) => applyCoords(pos.coords.latitude, pos.coords.longitude),
+      () => { ipFallback(); },
       { timeout: 5000 }
     );
   }, []);
@@ -271,6 +313,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   function setCoords(newLat: number, newLon: number, cityName?: string) {
     setLat(newLat); setLon(newLon);
+    try { localStorage.setItem("wm_lat", String(newLat)); localStorage.setItem("wm_lon", String(newLon)); } catch {}
     if (cityName) _setCity(cityName);
     loadWeather({ lat: newLat, lon: newLon }, lang);
   }
@@ -340,6 +383,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider value={{
+      unit, setUnit,
       lang, setLang,
       city, setCity,
       theme, toggleTheme,
