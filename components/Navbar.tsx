@@ -265,7 +265,7 @@ export default function Navbar() {
         className="w-full max-w-4xl glass-island rounded-2xl px-4 h-14 flex items-center justify-between gap-2"
       >
         {/* Logo */}
-        <Link href="/" className="shrink-0 outline-none">
+        <Link href={authState === "guest" ? "/" : "/hava"} className="shrink-0 outline-none">
           <motion.div
             whileHover={{ scale: 1.04 }}
             whileTap={{ scale: 0.96 }}
