@@ -11,6 +11,7 @@ import {
   Crown, Globe, CloudSun, Lock,
   LogOut, User, ChevronDown, Zap, Sun, Moon,
 } from "lucide-react";
+import NotificationBell from "@/components/NotificationBell";
 
 type Tr = typeof t["az"];
 
@@ -328,6 +329,7 @@ export default function Navbar() {
         {/* ── Desktop right ── */}
         <div className="hidden md:flex items-center gap-1.5 shrink-0">
           <ThemeToggle theme={theme} toggle={toggleTheme} />
+          <NotificationBell />
           <LangToggle lang={lang} setLang={setLang} />
 
           {authState === "guest" ? (
@@ -370,6 +372,7 @@ export default function Navbar() {
         {/* ── Mobile right ── */}
         <div className="flex md:hidden items-center gap-1.5 shrink-0">
           <ThemeToggle theme={theme} toggle={toggleTheme} />
+          <NotificationBell />
           <LangToggle lang={lang} setLang={setLang} />
         </div>
       </motion.nav>

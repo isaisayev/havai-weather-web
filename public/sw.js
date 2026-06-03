@@ -68,6 +68,19 @@ self.addEventListener("push", (e) => {
       tag:   data.tag   ?? "havai",
       data:  data.data  ?? {},
       vibrate: [200, 100, 200],
+    }).then(() => {
+      // Açıq olan bütün tab-lara bildiriş məlumatını göndər
+      return clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+        for (const client of list) {
+          client.postMessage({
+            type:  "PUSH_RECEIVED",
+            title: data.title ?? "HAVAİ",
+            body:  data.body  ?? "",
+            tag:   data.tag   ?? "havai",
+            time:  new Date().toISOString(),
+          });
+        }
+      });
     })
   );
 });
