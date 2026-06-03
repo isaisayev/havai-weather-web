@@ -90,12 +90,12 @@ export default function CanvasBackground({ dark = false }: { dark?: boolean }) {
       pos.x = e.clientX; pos.y = e.clientY;
       if (!started) { started = true; initLines(); render(); }
     }
+    // Toxunuş: mövqeyi izlə, AMMA preventDefault ETMƏ — yoxsa səhifə scroll olmur
     function onTouch(e: TouchEvent) {
       if (e.touches.length > 0) {
         pos.x = e.touches[0].clientX; pos.y = e.touches[0].clientY;
       }
       if (!started) { started = true; initLines(); render(); }
-      e.preventDefault();
     }
     function resize() {
       ctx.canvas.width = window.innerWidth;
@@ -105,8 +105,9 @@ export default function CanvasBackground({ dark = false }: { dark?: boolean }) {
     resize();
     window.addEventListener("resize", resize);
     document.addEventListener("mousemove", onMove);
-    document.addEventListener("touchmove", onTouch, { passive: false });
-    document.addEventListener("touchstart", onTouch, { passive: false });
+    // passive: true → brauzer scroll-u blok edə bilməyəcəyimizi bilir, performans da yaxşılaşır
+    document.addEventListener("touchmove", onTouch, { passive: true });
+    document.addEventListener("touchstart", onTouch, { passive: true });
 
     return () => {
       running = false;
