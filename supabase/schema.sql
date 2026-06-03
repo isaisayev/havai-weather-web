@@ -49,6 +49,35 @@ CREATE POLICY "users_own" ON users
 CREATE POLICY "saved_cities_own" ON saved_cities
   FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
+-- ── Push subscriptions ──────────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id         UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id    UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  endpoint   TEXT NOT NULL UNIQUE,
+  p256dh     TEXT NOT NULL,
+  auth       TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
+-- Yalnız service_role yazır (server API)
+
+-- ── Notification preferences ─────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS notification_preferences (
+  user_id          UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  push_enabled     BOOLEAN NOT NULL DEFAULT FALSE,
+  morning_forecast BOOLEAN NOT NULL DEFAULT TRUE,
+  morning_time     TEXT    NOT NULL DEFAULT '08:00',
+  rain_alert       BOOLEAN NOT NULL DEFAULT TRUE,
+  storm_alert      BOOLEAN NOT NULL DEFAULT TRUE,
+  extreme_temp     BOOLEAN NOT NULL DEFAULT TRUE,
+  uv_alert         BOOLEAN NOT NULL DEFAULT FALSE,
+  air_quality      BOOLEAN NOT NULL DEFAULT FALSE,
+  weekly_summary   BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+ALTER TABLE notification_preferences ENABLE ROW LEVEL SECURITY;
+-- Yalnız service_role yazır (server API)
+
 -- ── Rate limits (serverless-də davamlı AI endpoint limiti) ──────────────
 -- Yalnız service_role (server API) yazır. RLS aktiv, policy yoxdur →
 -- anon/authenticated client-lər oxuya/yaza bilmir.

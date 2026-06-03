@@ -7,6 +7,7 @@ import WeatherBackground from "@/components/WeatherBackground";
 import ThemeApplier from "@/components/ThemeApplier";
 import SwRegister from "@/components/SwRegister";
 import InstallPrompt from "@/components/InstallPrompt";
+import ToastProvider from "@/components/ToastProvider";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -62,11 +63,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="az" suppressHydrationWarning className={`dark ${playfair.variable} ${nunito.variable} ${varelaRound.variable} ${jakarta.variable}`}>
       <body style={{ fontFamily: "var(--font-jakarta), var(--font-nunito), ui-sans-serif, sans-serif" }} suppressHydrationWarning>
         <AppProvider>
-          <ThemeApplier />
-          <WeatherBackground>
-            <AppShell>{children}</AppShell>
-          </WeatherBackground>
-          <InstallPrompt />
+          <ToastProvider>
+            <ThemeApplier />
+            <WeatherBackground>
+              <AppShell>{children}</AppShell>
+            </WeatherBackground>
+            <InstallPrompt />
+          </ToastProvider>
         </AppProvider>
         <SwRegister />
       </body>

@@ -8,6 +8,7 @@ import { t } from "@/lib/translations";
 import type { HourlyData } from "@/lib/mockData";
 import WeatherIllustration from "@/components/WeatherIllustration";
 import dynamic from "next/dynamic";
+import NotificationSetupModal from "@/components/NotificationSetupModal";
 
 const WeatherMapCard = dynamic(() => import("@/components/WeatherMapCard"), {
   ssr: false,
@@ -274,6 +275,7 @@ export default function HavaPage() {
   const [locating, setLocating]     = useState(false);
   const [geoError, setGeoError]     = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const inputRef    = useRef<HTMLInputElement>(null);
 
   const current = weather?.current;
   const isDay   = current?.isDay !== false;
@@ -300,10 +302,6 @@ export default function HavaPage() {
   const pickResult = (r: GeoResult) => { setCoords(r.lat, r.lon, r.name); setQuery(""); setShowDrop(false); };
   const handleGeo = () => {
     setGeoError(null);
-    if (!navigator?.geolocation) {
-      setGeoError(lang === "az" ? "Brauzer konum dəstəkləmir." : "Geolocation not supported.");
-      return;
-    }
     setLocating(true);
 
     const onOk = (p: GeolocationPosition) => {
@@ -311,32 +309,37 @@ export default function HavaPage() {
       setLocating(false);
     };
 
-    const onFail = (err: GeolocationPositionError) => {
+    // GPS uğursuz olduqda (icazə rədd daxil) → IP fallback cəhd et.
+    // Kullanıcı buttona vurub = konum istəyir, ona görə hər halda IP-yə düş.
+    // IP fallback brauzer WiFi triangulasiyasından fərqlidir — Vercel edge
+    // istifadəçinin real IP-sinə əsasən şəhər qaytarır.
+    const onFail = async (err?: GeolocationPositionError) => {
+      try {
+        const res  = await fetch("/api/geo");
+        const data = await res.json();
+        if (data?.available) {
+          setCoords(data.lat, data.lon, data.city ?? undefined);
+          setLocating(false);
+          return;
+        }
+      } catch {}
       setLocating(false);
-      if (err.code === err.PERMISSION_DENIED) {
-        setGeoError(lang === "az"
-          ? "Konum icazəsi rədd edildi. Brauzer ayarlarından icazə verin."
-          : "Location permission denied. Enable it in browser settings.");
-      } else {
-        setGeoError(lang === "az"
-          ? "Konum müəyyən edilmədi. WiFi/GPS aktiv olduğundan əmin olun."
-          : "Location unavailable. Make sure WiFi/GPS is on.");
-      }
+      const denied = err?.code === 1;
+      setGeoError(denied
+        ? (lang === "az" ? "Konum icazəsi rədd edildi. Brauzer ayarlarından icazə verin."
+                         : "Location permission denied. Enable it in browser settings.")
+        : (lang === "az" ? "Konum müəyyən edilmədi."
+                         : "Location unavailable."));
     };
 
-    // 1-ci cəhd: yüksək dəqiqlik (mobil GPS). Alınmasa aşağı dəqiqliyə keç (PC/WiFi/IP).
+    if (!navigator?.geolocation) { onFail(); return; }
+
+    // Yalnız GPS (enableHighAccuracy:true) — brauzer WiFi triangulasiyasına düşmə,
+    // çünki o yanlış şəhər (Karaköy kimi) qaytara bilər.
+    // maximumAge:0 — həmişə təzə ölçüm, keşlənmiş köhnə mövqedən qaç.
     navigator.geolocation.getCurrentPosition(
-      onOk,
-      err => {
-        // İcazə rədd edilibsə təkrar cəhd mənasızdır
-        if (err.code === err.PERMISSION_DENIED) { onFail(err); return; }
-        // Yüksək dəqiqlik alınmadı → keşlənmiş/aşağı dəqiqliklə yenidən
-        navigator.geolocation.getCurrentPosition(
-          onOk, onFail,
-          { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 },
-        );
-      },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 },
+      onOk, onFail,
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
     );
   };
 
@@ -355,6 +358,8 @@ export default function HavaPage() {
   return (
     <div style={{ fontFamily:FJ }} className="space-y-3 pb-4">
 
+      <NotificationSetupModal />
+
       {/* ══ SEARCH ═══════════════════════════════════════════════════ */}
       <div style={{ position:"relative", zIndex:50 }}>
       <form onSubmit={handleSearch} className="flex gap-2">
@@ -362,11 +367,23 @@ export default function HavaPage() {
           {searching
             ? <Loader2 size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 animate-spin" style={{color:C.dim}}/>
             : <Search   size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{color:C.dim}}/>}
-          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.searchPlaceholder}
+          <input
+            ref={inputRef}
+            value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.searchPlaceholder}
             enterKeyHint="search" autoComplete="off"
             className="w-full pl-9 pr-4 py-2.5 rounded-2xl outline-none transition-all"
-            style={{...glass(), border:"1.5px solid rgba(255,255,255,0.12)", color:C.text, paddingLeft:36, fontSize:16}}
-            onFocus={e=>{e.currentTarget.style.borderColor="rgba(75,142,239,0.50)"; e.currentTarget.style.boxShadow="0 0 0 3px rgba(75,142,239,0.12)";}}
+            style={{...glass(), border:"1.5px solid rgba(255,255,255,0.12)", color:C.text, paddingLeft:36, fontSize:16, scrollMarginBottom:120}}
+            onFocus={e=>{
+              e.currentTarget.style.borderColor="rgba(75,142,239,0.50)";
+              e.currentTarget.style.boxShadow="0 0 0 3px rgba(75,142,239,0.12)";
+              // Mobil klaviatura tam açılana qədər gözlə (iOS ~250ms, Android ~300ms),
+              // sonra inputu görünən mərkəzə sürüşdür.
+              // visualViewport listener istifadə etmirik — animasiya zamanı dəfələrlə
+              // atılır və {once:true} vaxtından əvvəl işə düşür.
+              setTimeout(() => {
+                inputRef.current?.scrollIntoView({ behavior:"smooth", block:"center" });
+              }, 450);
+            }}
             onBlur={e =>{e.currentTarget.style.borderColor="rgba(255,255,255,0.12)"; e.currentTarget.style.boxShadow="0 4px 24px rgba(0,0,0,0.28)"; setTimeout(()=>setShowDrop(false),180);}}/>
           <AnimatePresence>
             {showDrop && geoResults.length > 0 && (

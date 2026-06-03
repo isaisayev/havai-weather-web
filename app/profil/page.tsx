@@ -12,6 +12,7 @@ import {
   MapPin, Globe, Check, Crown, LogOut,
   User, Mail, Zap, ArrowRight, Bookmark, X, Shield, Loader2, Star,
 } from "lucide-react";
+import NotificationSettingsCard from "@/components/NotificationSettingsCard";
 
 /* ── Design tokens (gecə/gündüz rejimi — CSS vars) ───────────────────── */
 const C = {
@@ -322,6 +323,11 @@ export default function ProfilPage() {
           </div>
         </div>
       </motion.div>
+
+      {/* ── Notification settings ────────────────────────────────────── */}
+      {authState !== "guest" && (
+        <NotificationSettingsCard />
+      )}
 
       {/* ── Language ─────────────────────────────────────────────────── */}
       <motion.div {...up(0.16)}>
