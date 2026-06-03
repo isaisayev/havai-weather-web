@@ -305,28 +305,38 @@ export default function HavaPage() {
       return;
     }
     setLocating(true);
+
+    const onOk = (p: GeolocationPosition) => {
+      setCoords(p.coords.latitude, p.coords.longitude);
+      setLocating(false);
+    };
+
+    const onFail = (err: GeolocationPositionError) => {
+      setLocating(false);
+      if (err.code === err.PERMISSION_DENIED) {
+        setGeoError(lang === "az"
+          ? "Konum icazəsi rədd edildi. Brauzer ayarlarından icazə verin."
+          : "Location permission denied. Enable it in browser settings.");
+      } else {
+        setGeoError(lang === "az"
+          ? "Konum müəyyən edilmədi. WiFi/GPS aktiv olduğundan əmin olun."
+          : "Location unavailable. Make sure WiFi/GPS is on.");
+      }
+    };
+
+    // 1-ci cəhd: yüksək dəqiqlik (mobil GPS). Alınmasa aşağı dəqiqliyə keç (PC/WiFi/IP).
     navigator.geolocation.getCurrentPosition(
-      p => {
-        setCoords(p.coords.latitude, p.coords.longitude);
-        setLocating(false);
-      },
+      onOk,
       err => {
-        setLocating(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setGeoError(lang === "az"
-            ? "Konum icazəsi rədd edildi. Brauzer ayarlarından icazə verin."
-            : "Location permission denied. Enable it in browser settings.");
-        } else if (err.code === err.TIMEOUT) {
-          setGeoError(lang === "az"
-            ? "Konum tapılmadı. Yenidən cəhd edin."
-            : "Could not get location. Try again.");
-        } else {
-          setGeoError(lang === "az"
-            ? "Konum müəyyən edilmədi."
-            : "Location unavailable.");
-        }
+        // İcazə rədd edilibsə təkrar cəhd mənasızdır
+        if (err.code === err.PERMISSION_DENIED) { onFail(err); return; }
+        // Yüksək dəqiqlik alınmadı → keşlənmiş/aşağı dəqiqliklə yenidən
+        navigator.geolocation.getCurrentPosition(
+          onOk, onFail,
+          { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 },
+        );
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 },
     );
   };
 
