@@ -6,10 +6,9 @@ import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/lib/context";
 import { t } from "@/lib/translations";
-import { popularCities } from "@/lib/mockData";
 import { supabase } from "@/lib/supabase";
 import {
-  MapPin, Globe, Check, Crown, LogOut,
+  Globe, Crown, LogOut,
   User, Mail, Zap, ArrowRight, Bookmark, X, Shield, Loader2, Star,
 } from "lucide-react";
 import NotificationSettingsCard from "@/components/NotificationSettingsCard";
@@ -294,35 +293,6 @@ export default function ProfilPage() {
         </motion.div>
       )}
 
-      {/* ── City selection ───────────────────────────────────────────── */}
-      <motion.div {...up(0.13)}>
-        <div style={CARD}>
-          <div className="p-4">
-            <SectionEyebrow>{tr.citySelection}</SectionEyebrow>
-            <div className="flex flex-wrap gap-2">
-              {popularCities.map((c, i) => {
-                const active = city === c;
-                return (
-                  <motion.div key={c} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.025 }} whileTap={{ scale: 0.92 }}>
-                    <button
-                      onClick={() => setCity(c)}
-                      className="cursor-pointer px-3.5 py-1.5 text-sm rounded-xl border transition-all duration-200 flex items-center gap-1"
-                      style={active
-                        ? { background: C.accent, color: "#fff", border: `1px solid ${C.accent}`, fontWeight: 600 }
-                        : { background: "rgba(75,142,239,0.06)", border: `1px solid ${C.border}`, color: C.muted, fontWeight: 500 }}>
-                      {active && <Check size={10} strokeWidth={3} />}
-                      {c}
-                    </button>
-                  </motion.div>
-                );
-              })}
-            </div>
-            <p className="text-xs mt-3" style={{ color: C.dimmed }}>
-              {lang === "az" ? `Aktiv: ${city}` : `Active: ${city}`}
-            </p>
-          </div>
-        </div>
-      </motion.div>
 
       {/* ── Notification settings ────────────────────────────────────── */}
       {authState !== "guest" && (
