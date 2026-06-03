@@ -172,7 +172,7 @@ function BillingToggle({
     <div className="flex justify-center">
       <div
         className="relative flex p-1 rounded-2xl"
-        style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+        style={{ background: "var(--wm-glass-border)", border: "1px solid var(--wm-glass-border)" }}
       >
         {/* sliding pill */}
         <motion.div
@@ -188,7 +188,7 @@ function BillingToggle({
           ref={monthRef}
           onClick={() => setBilling("monthly")}
           className="relative z-10 px-5 py-2 rounded-xl text-sm font-medium transition-colors"
-          style={{ color: billing === "monthly" ? "#000" : "rgba(255,255,255,0.38)" }}
+          style={{ color: billing === "monthly" ? "#000" : "var(--wm-muted)" }}
         >
           {monthlyLabel}
         </button>
@@ -196,7 +196,7 @@ function BillingToggle({
           ref={yearRef}
           onClick={handleYear}
           className="relative z-10 flex items-center gap-1.5 px-5 py-2 rounded-xl text-sm font-medium transition-colors"
-          style={{ color: billing === "yearly" ? "#000" : "rgba(255,255,255,0.38)" }}
+          style={{ color: billing === "yearly" ? "#000" : "var(--wm-muted)" }}
         >
           {yearlyLabel}
           <span
@@ -239,8 +239,8 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
       style={{
         background: plan.isPopular
           ? "linear-gradient(145deg, rgba(14,9,0,0.96) 0%, rgba(8,13,34,0.96) 100%)"
-          : "rgba(8,13,34,0.82)",
-        border: `1px solid ${borderStyle}`,
+          : "var(--wm-glass-bg)",
+        border: `1px solid ${plan.isPopular ? borderStyle : "var(--wm-glass-border)"}`,
         boxShadow: glowStyle,
         backdropFilter: "blur(16px)",
       }}
@@ -301,11 +301,11 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
         <div>
           <h3
             className="text-base font-bold"
-            style={{ color: plan.isPopular ? "#fbbf24" : "rgba(255,255,255,0.82)" }}
+            style={{ color: plan.isPopular ? "#fbbf24" : "var(--wm-text)" }}
           >
             {plan.name}
           </h3>
-          <p className="text-xs" style={{ color: "rgba(255,255,255,0.35)" }}>
+          <p className="text-xs" style={{ color: plan.isPopular ? "rgba(255,255,255,0.35)" : "var(--wm-muted)" }}>
             {plan.description}
           </p>
         </div>
@@ -315,7 +315,7 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
       <div className="flex items-baseline gap-1 mb-6">
         <span
           className="text-5xl font-thin"
-          style={{ color: plan.isPopular ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.62)" }}
+          style={{ color: plan.isPopular ? "rgba(255,255,255,0.95)" : "var(--wm-text)" }}
         >
           {plan.price === 0 ? (
             "$0"
@@ -327,7 +327,7 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
           )}
         </span>
         {plan.price > 0 && (
-          <span className="text-sm" style={{ color: "rgba(255,255,255,0.25)" }}>
+          <span className="text-sm" style={{ color: plan.isPopular ? "rgba(255,255,255,0.25)" : "var(--wm-dim)" }}>
             /{plan.period}
           </span>
         )}
@@ -351,7 +351,7 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
                 style={{ color: plan.isPopular ? "#fbbf24" : "#34d399" }}
               />
             </div>
-            <span className="text-sm leading-snug" style={{ color: "rgba(255,255,255,0.58)" }}>
+            <span className="text-sm leading-snug" style={{ color: plan.isPopular ? "rgba(255,255,255,0.58)" : "var(--wm-muted)" }}>
               {f}
             </span>
           </li>
@@ -366,7 +366,7 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
             </div>
             <span
               className="text-sm leading-snug line-through"
-              style={{ color: "rgba(255,255,255,0.16)", textDecorationColor: "rgba(255,255,255,0.08)" }}
+              style={{ color: "var(--wm-dim)", opacity: 0.6, textDecorationColor: "var(--wm-glass-border)" }}
             >
               {f}
             </span>
@@ -390,9 +390,9 @@ function PlanCard({ plan, index }: { plan: HAVAIPlan; index: number }) {
                 opacity: plan.loading ? 0.7 : 1,
               }
             : {
-                background: "rgba(255,255,255,0.04)",
-                color: "rgba(255,255,255,0.28)",
-                border: "1px solid rgba(255,255,255,0.07)",
+                background: "var(--wm-glass-border)",
+                color: "var(--wm-muted)",
+                border: "1px solid var(--wm-glass-border)",
                 cursor: plan.onAction ? "pointer" : "default",
               }
         }
@@ -450,10 +450,10 @@ export function HAVAIPricingSection({
             transition={{ duration: 0.4 }}
             className="text-center mb-8"
           >
-            <h2 className="text-2xl font-bold mb-2" style={{ color: "rgba(238,242,255,0.92)" }}>
+            <h2 className="text-2xl font-bold mb-2" style={{ color: "var(--wm-text)" }}>
               {title}
             </h2>
-            <p className="text-sm" style={{ color: "rgba(238,242,255,0.42)" }}>
+            <p className="text-sm" style={{ color: "var(--wm-muted)" }}>
               {description}
             </p>
           </motion.div>

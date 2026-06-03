@@ -48,3 +48,13 @@ CREATE POLICY "users_own" ON users
 -- Saved cities: each user can only access their own cities
 CREATE POLICY "saved_cities_own" ON saved_cities
   FOR ALL USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+-- ── Rate limits (serverless-də davamlı AI endpoint limiti) ──────────────
+-- Yalnız service_role (server API) yazır. RLS aktiv, policy yoxdur →
+-- anon/authenticated client-lər oxuya/yaza bilmir.
+CREATE TABLE IF NOT EXISTS rate_limits (
+  key       TEXT PRIMARY KEY,
+  count     INT NOT NULL DEFAULT 0,
+  reset_at  TIMESTAMPTZ NOT NULL
+);
+ALTER TABLE rate_limits ENABLE ROW LEVEL SECURITY;

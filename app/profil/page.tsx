@@ -13,16 +13,16 @@ import {
   User, Mail, Zap, ArrowRight, Bookmark, X, Shield, Loader2, Star,
 } from "lucide-react";
 
-/* ── Design tokens ───────────────────────────────────────────────────── */
+/* ── Design tokens (gecə/gündüz rejimi — CSS vars) ───────────────────── */
 const C = {
-  text:    "rgba(238,242,255,0.88)",
-  muted:   "rgba(238,242,255,0.46)",
-  dimmed:  "rgba(238,242,255,0.26)",
+  text:    "var(--wm-text)",
+  muted:   "var(--wm-muted)",
+  dimmed:  "var(--wm-dim)",
   accent:  "#4b8eef",
   grad:    "linear-gradient(135deg,#4b8eef 0%,#818cf8 55%,#22d3ee 100%)",
-  surface: "rgba(15,22,55,0.65)",
-  card:    "rgba(8,13,34,0.88)",
-  border:  "rgba(75,142,239,0.16)",
+  surface: "var(--wm-glass-bg)",
+  card:    "var(--wm-glass-bg)",
+  border:  "var(--wm-glass-border)",
   premium: { bg: "rgba(251,191,36,0.10)", border: "rgba(251,191,36,0.22)", text: "rgba(251,191,36,0.88)" },
 };
 

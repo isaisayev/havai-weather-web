@@ -46,8 +46,8 @@ export default function BottomNav() {
       <div
         className="flex items-stretch justify-around"
         style={{
-          background: "rgba(8,13,34,0.94)",
-          borderTop: "1px solid rgba(255,255,255,0.07)",
+          background: "var(--wm-island-bg)",
+          borderTop: "1px solid var(--wm-island-border)",
           backdropFilter: "blur(28px)",
           WebkitBackdropFilter: "blur(28px)",
           paddingTop: "0.5rem",
@@ -66,12 +66,12 @@ export default function BottomNav() {
                 transition={{ duration: 0.12 }}
                 className="flex flex-col items-center gap-[3px] py-1 relative select-none"
               >
-                {/* Active indicator — amber line on top */}
+                {/* Active indicator — mavi xətt (desktop ilə eyni) */}
                 {isActive && (
                   <motion.div
                     layoutId="bottom-nav-pip"
                     className="absolute -top-2 left-1/2 -translate-x-1/2 h-[2px] rounded-full"
-                    style={{ width: 24, background: "#d49653" }}
+                    style={{ width: 24, background: "#4b8eef" }}
                     transition={{ type: "spring", bounce: 0.2, duration: 0.38 }}
                   />
                 )}
@@ -82,9 +82,7 @@ export default function BottomNav() {
                     size={22}
                     strokeWidth={isActive ? 2.2 : 1.5}
                     style={{
-                      color: isActive
-                        ? "#d49653"
-                        : "rgba(255,255,255,0.35)",
+                      color: isActive ? "#4b8eef" : "var(--wm-dim)",
                       transition: "color 0.18s",
                     }}
                   />
@@ -93,7 +91,7 @@ export default function BottomNav() {
                       size={8}
                       strokeWidth={2.5}
                       className="absolute -top-0.5 -right-1"
-                      style={{ color: "rgba(212,150,83,0.75)" }}
+                      style={{ color: "rgba(251,191,36,0.80)" }}
                     />
                   )}
                 </div>
@@ -102,9 +100,7 @@ export default function BottomNav() {
                 <span
                   className="text-[9.5px] font-semibold leading-none tracking-wide"
                   style={{
-                    color: isActive
-                      ? "rgba(212,150,83,0.90)"
-                      : "rgba(255,255,255,0.30)",
+                    color: isActive ? "#4b8eef" : "var(--wm-dim)",
                     transition: "color 0.18s",
                   }}
                 >

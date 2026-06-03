@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimit, checkRateLimit } from "@/lib/rate-limit";
 import { isUserPremium } from "@/lib/premium";
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -77,8 +77,9 @@ function sanitizeNumber(v: unknown, min: number, max: number): number | null {
 }
 
 export async function POST(req: NextRequest) {
+  // 1) İlkin IP limiti (isti lambda daxilində ucuz qoruma)
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  if (!rateLimit(`advice:${ip}`, 10, 60_000)) {
+  if (!rateLimit(`advice-ip:${ip}`, 20, 60_000)) {
     return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
@@ -91,6 +92,11 @@ export async function POST(req: NextRequest) {
   const premium = user.id === "__dev__" || await isUserPremium(user.id);
   if (!premium) {
     return NextResponse.json({ error: "Premium required" }, { status: 403 });
+  }
+
+  // 2) İstifadəçi başına davamlı limit (serverless-də etibarlı) — dəq. 15 sorğu
+  if (user.id !== "__dev__" && !(await checkRateLimit(`advice:${user.id}`, 15, 60_000))) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
   try {
