@@ -272,6 +272,7 @@ export default function HavaPage() {
   const [searching, setSearching]   = useState(false);
   const [showDrop, setShowDrop]     = useState(false);
   const [locating, setLocating]     = useState(false);
+  const [geoError, setGeoError]     = useState<string | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const current = weather?.current;
@@ -298,11 +299,34 @@ export default function HavaPage() {
   };
   const pickResult = (r: GeoResult) => { setCoords(r.lat, r.lon, r.name); setQuery(""); setShowDrop(false); };
   const handleGeo = () => {
-    if (!navigator?.geolocation) return;
+    setGeoError(null);
+    if (!navigator?.geolocation) {
+      setGeoError(lang === "az" ? "Brauzer konum dəstəkləmir." : "Geolocation not supported.");
+      return;
+    }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
-      p => { setCoords(p.coords.latitude, p.coords.longitude); setLocating(false); },
-      () => setLocating(false), { timeout: 8000 },
+      p => {
+        setCoords(p.coords.latitude, p.coords.longitude);
+        setLocating(false);
+      },
+      err => {
+        setLocating(false);
+        if (err.code === err.PERMISSION_DENIED) {
+          setGeoError(lang === "az"
+            ? "Konum icazəsi rədd edildi. Brauzer ayarlarından icazə verin."
+            : "Location permission denied. Enable it in browser settings.");
+        } else if (err.code === err.TIMEOUT) {
+          setGeoError(lang === "az"
+            ? "Konum tapılmadı. Yenidən cəhd edin."
+            : "Could not get location. Try again.");
+        } else {
+          setGeoError(lang === "az"
+            ? "Konum müəyyən edilmədi."
+            : "Location unavailable.");
+        }
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
 
@@ -329,8 +353,9 @@ export default function HavaPage() {
             ? <Loader2 size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 animate-spin" style={{color:C.dim}}/>
             : <Search   size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{color:C.dim}}/>}
           <input value={query} onChange={e=>setQuery(e.target.value)} placeholder={tr.searchPlaceholder}
-            className="w-full pl-9 pr-4 py-2.5 rounded-2xl text-sm outline-none transition-all"
-            style={{...glass(), border:"1.5px solid rgba(255,255,255,0.12)", color:C.text, paddingLeft:36}}
+            enterKeyHint="search" autoComplete="off"
+            className="w-full pl-9 pr-4 py-2.5 rounded-2xl outline-none transition-all"
+            style={{...glass(), border:"1.5px solid rgba(255,255,255,0.12)", color:C.text, paddingLeft:36, fontSize:16}}
             onFocus={e=>{e.currentTarget.style.borderColor="rgba(75,142,239,0.50)"; e.currentTarget.style.boxShadow="0 0 0 3px rgba(75,142,239,0.12)";}}
             onBlur={e =>{e.currentTarget.style.borderColor="rgba(255,255,255,0.12)"; e.currentTarget.style.boxShadow="0 4px 24px rgba(0,0,0,0.28)"; setTimeout(()=>setShowDrop(false),180);}}/>
           <AnimatePresence>
@@ -369,6 +394,14 @@ export default function HavaPage() {
         <div className="px-4 py-2.5 rounded-2xl text-sm"
           style={{background:"rgba(239,68,68,0.12)", border:"1px solid rgba(239,68,68,0.25)", color:"rgba(252,165,165,0.90)"}}>
           ⚠ {weatherError}
+        </div>
+      )}
+
+      {geoError && (
+        <div className="px-4 py-2.5 rounded-2xl text-sm flex items-center justify-between gap-3"
+          style={{background:"rgba(251,191,36,0.12)", border:"1px solid rgba(251,191,36,0.25)", color:"rgba(251,191,36,0.92)"}}>
+          <span>⚠ {geoError}</span>
+          <button onClick={()=>setGeoError(null)} className="shrink-0 opacity-60 hover:opacity-100 cursor-pointer">✕</button>
         </div>
       )}
 
