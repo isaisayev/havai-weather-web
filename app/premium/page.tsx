@@ -129,27 +129,30 @@ export default function PremiumPage() {
         "AI chat (4 modes)",
       ];
 
+  // Mobil app Premium funksiyaları ilə eyniləşdirilib (UV/Hava keyfiyyəti + Reklamsız daxil)
   const PREM_FEATURES = isAz
     ? [
         "Pulsuz plandakı hər şey",
         "7 günlük proqnoz",
-        "AI geyim tövsiyəsi",
-        "AI günlük plan",
-        "Hava xəbərdarlıqları",
-        "Gəzinti marşrutu (Google Maps)",
+        "AI hava məsləhəti",
         "AI çat (4 rol)",
-        "Saxlanılan şəhərlər",
+        "UV & Hava keyfiyyəti (AQI/polen)",
+        "Hava xəbərdarlıqları",
+        "Gəzinti marşrutu (Xəritə)",
+        "Limitsiz saxlanılan şəhər",
+        "Reklamsız təcrübə",
         "Prioritet dəstək",
       ]
     : [
         "Everything in Free",
         "7-day forecast",
-        "AI clothing advice",
-        "AI daily plan",
-        "Weather warnings",
-        "Walking route (Google Maps)",
+        "AI weather advice",
         "AI chat (4 modes)",
-        "Saved cities",
+        "UV & Air Quality (AQI/pollen)",
+        "Weather warnings",
+        "Walking route (Maps)",
+        "Unlimited saved cities",
+        "Ad-free experience",
         "Priority support",
       ];
 

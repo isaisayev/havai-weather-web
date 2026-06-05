@@ -31,7 +31,7 @@ export default function NowcastCard({ lat, lon, lang }: { lat?: number; lon?: nu
   const barMax = Math.max(maxP, 0.5);
 
   return (
-    <div style={glass({ padding: 16 })}>
+    <div style={glass({ padding: 16, flex: 1, minWidth: 0, display: "flex", flexDirection: "column" })}>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14 }}>
         <div style={{ width: 38, height: 38, borderRadius: 12, background: `${color}20`,
           display: "flex", alignItems: "center", justifyContent: "center" }}>

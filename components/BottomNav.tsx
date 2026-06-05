@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import {
-  Home, CalendarDays, Bot, Crown, User,
+  Home, Bookmark, Bot, User,
   MessageSquare, LogIn, Lock,
 } from "lucide-react";
 import { useApp } from "@/lib/context";
@@ -21,17 +21,16 @@ type TabItem = {
 };
 
 function getTabs(authState: string): TabItem[] {
-  const hava:    TabItem = { href: "/hava",        icon: Home,           labelAz: "Hava",    labelEn: "Weather"  };
-  const proqnoz: TabItem = { href: "/proqnoz",     icon: CalendarDays,   labelAz: "Proqnoz", labelEn: "Forecast" };
-  const ai:      TabItem = { href: "/ai-meslehet", icon: Bot,            labelAz: "AI",      labelEn: "AI"       };
-  const chat:    TabItem = { href: "/ai-chat",      icon: MessageSquare,  labelAz: "Söhbət",  labelEn: "Chat"     };
-  const premium: TabItem = { href: "/premium",     icon: Crown,          labelAz: "Premium", labelEn: "Premium"  };
-  const profil:  TabItem = { href: "/profil",      icon: User,           labelAz: "Profil",  labelEn: "Profile"  };
-  const giris:   TabItem = { href: "/auth",        icon: LogIn,          labelAz: "Giriş",   labelEn: "Sign In"  };
+  // Mobil app ilə eyni 5 tab: Hava, Saved, AI, Çat, Profil (Proqnoz Hava içindədir)
+  const hava:   TabItem = { href: "/hava",        icon: Home,          labelAz: "Hava",   labelEn: "Weather" };
+  const saved:  TabItem = { href: "/saved",       icon: Bookmark,      labelAz: "Yerlər", labelEn: "Saved"   };
+  const ai:     TabItem = { href: "/ai-meslehet", icon: Bot,           labelAz: "AI",     labelEn: "AI"      };
+  const chat:   TabItem = { href: "/ai-chat",     icon: MessageSquare, labelAz: "Söhbət", labelEn: "Chat"    };
+  const profil: TabItem = { href: "/profil",      icon: User,          labelAz: "Profil", labelEn: "Profile" };
+  const giris:  TabItem = { href: "/auth",        icon: LogIn,         labelAz: "Giriş",  labelEn: "Sign In" };
 
-  if (authState === "premium") return [hava, proqnoz, ai, chat, profil];
-  if (authState === "free")    return [hava, proqnoz, ai, premium, profil];
-  /* guest */                  return [hava, proqnoz, ai, premium, giris];
+  if (authState === "guest") return [hava, saved, ai, chat, giris];
+  return [hava, saved, ai, chat, profil];
 }
 
 export default function BottomNav() {

@@ -79,19 +79,22 @@ export async function GET(req: NextRequest) {
   const isDay     = cur.dt >= cur.sys.sunrise && cur.dt < cur.sys.sunset;
 
   // ── Şəhər adı ────────────────────────────────────────────
-  // OWM hava cavabı bəzən boş "name" qaytarır (ad qeyd olunmayan koordinatlar) —
-  // o halda reverse geocoding ilə düzgün, dilə uyğun ad alırıq.
+  // Koordinat sorğusunda OWM bəzən məhəllə adı (məs. "Karaköy") və ya boş "name"
+  // qaytarır. Şəhər səviyyəsindəki düzgün ad üçün BigDataCloud reverse-geocode
+  // (pulsuz, açarsız) istifadə edirik — "İstanbul" kimi şəhər adı verir və dilə
+  // uyğunlaşır. Yalnız koordinat sorğusunda override edirik; istifadəçi əllə
+  // şəhər axtarıbsa OWM-in qaytardığı adı olduğu kimi saxlayırıq.
   let cityName = (cur.name as string) ?? "";
-  if (!cityName && cur.coord) {
+  if (!city && cur.coord) {
     try {
-      const geoRes = await fetch(
-        `${OWM}/geo/1.0/reverse?lat=${cur.coord.lat}&lon=${cur.coord.lon}&limit=1&appid=${apiKey}`,
+      const bdcRes = await fetch(
+        `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${cur.coord.lat}&longitude=${cur.coord.lon}&localityLanguage=${encodeURIComponent(lang)}`,
         { next: { revalidate: 86400 } }
       );
-      if (geoRes.ok) {
-        const geo = await geoRes.json();
-        const g = geo?.[0];
-        if (g) cityName = g.local_names?.[owmLang] ?? g.name ?? cityName;
+      if (bdcRes.ok) {
+        const bdc = await bdcRes.json();
+        const resolved = bdc.city || bdc.locality || bdc.principalSubdivision;
+        if (resolved) cityName = resolved as string;
       }
     } catch {}
   }

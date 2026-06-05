@@ -42,7 +42,7 @@ export default function HealthCard({ lat, lon, lang, isPremium }: {
   // Premium deyilsə — kilid kartı
   if (!isPremium) {
     return (
-      <div style={glass({ padding: 16 })}>
+      <div style={glass({ padding: 16, flex: 1, minWidth: 0, display: "flex", flexDirection: "column" })}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
           <div style={{ width: 30, height: 30, borderRadius: 10, background: "rgba(251,191,36,0.15)",
             display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -77,7 +77,7 @@ export default function HealthCard({ lat, lon, lang, isPremium }: {
   const pollen = data.pollen != null ? pollenCategory(data.pollen, az) : null;
 
   return (
-    <div style={glass({ padding: 16 })}>
+    <div style={glass({ padding: 16, flex: 1, minWidth: 0, display: "flex", flexDirection: "column" })}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
         <div style={{ width: 30, height: 30, borderRadius: 10, background: "rgba(52,211,153,0.15)",
           display: "flex", alignItems: "center", justifyContent: "center" }}>

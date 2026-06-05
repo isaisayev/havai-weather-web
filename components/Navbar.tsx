@@ -7,9 +7,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useApp, AuthState, AppUser, ThemeName } from "@/lib/context";
 import { t, Lang } from "@/lib/translations";
 import {
-  Home, CalendarDays, Bot, MessageSquare,
+  Home, Bookmark, Bot, MessageSquare,
   Crown, Globe, CloudSun, Lock,
-  LogOut, User, ChevronDown, Zap, Sun, Moon, MoonStar,
+  LogOut, User, ChevronDown, Zap, Sun, Moon, MoonStar, Check,
 } from "lucide-react";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -28,7 +28,7 @@ const C = {
 
 const coreNavItems = [
   { href: "/hava",       icon: Home,          key: "weather"  },
-  { href: "/proqnoz",    icon: CalendarDays,  key: "forecast" },
+  { href: "/saved",      icon: Bookmark,      key: "saved" },
   { href: "/ai-meslehet",icon: Bot,           key: "aiAdvice" },
   { href: "/ai-chat",    icon: MessageSquare, key: "aiChat"   },
 ] as const;
@@ -36,27 +36,66 @@ const coreNavItems = [
 const LOCKED_ROUTES = ["/ai-meslehet", "/ai-chat"];
 
 /* ── Language toggle ─────────────────────────────────────────────────── */
-const LANG_CYCLE: Lang[] = ["az", "en", "tr", "ru"];
+const LANGS: { code: Lang; label: string }[] = [
+  { code: "az", label: "Azərbaycan" },
+  { code: "en", label: "English" },
+  { code: "tr", label: "Türkçe" },
+  { code: "ru", label: "Русский" },
+];
 function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
-  const next = LANG_CYCLE[(LANG_CYCLE.indexOf(lang) + 1) % LANG_CYCLE.length];
+  const [open, setOpen] = useState(false);
   return (
-    <motion.button
-      whileTap={{ scale: 0.88 }}
-      onClick={() => setLang(next)}
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer select-none"
-      style={{ border: `1px solid ${C.border}`, color: C.muted, background: "transparent" }}
-      onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(75,142,239,0.10)"; e.currentTarget.style.color = C.text; }}
-      onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}
-      aria-label="Change language"
-    >
-      <Globe size={11} strokeWidth={2.2} />
-      {lang.toUpperCase()}
-    </motion.button>
+    <div className="relative">
+      <motion.button
+        whileTap={{ scale: 0.88 }}
+        onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer select-none"
+        style={{ border: `1px solid ${C.border}`, color: open ? C.text : C.muted, background: open ? "rgba(75,142,239,0.10)" : "transparent" }}
+        aria-label="Change language"
+      >
+        <Globe size={11} strokeWidth={2.2} />
+        {lang.toUpperCase()}
+      </motion.button>
+
+      <AnimatePresence>
+        {open && (
+          <>
+            {/* Kənara klik bağlasın */}
+            <div className="fixed inset-0 z-[290]" onClick={() => setOpen(false)} />
+            <motion.div
+              initial={{ opacity: 0, y: -6, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -6, scale: 0.96 }}
+              transition={{ duration: 0.14 }}
+              className="absolute right-0 top-full mt-2 z-[300] rounded-xl overflow-hidden min-w-[150px] py-1"
+              style={{ background: C.card, border: `1px solid ${C.border}`, boxShadow: "0 12px 30px rgba(0,0,0,0.45)" }}
+            >
+              {LANGS.map(({ code, label }) => {
+                const active = lang === code;
+                return (
+                  <button
+                    key={code}
+                    onClick={() => { setLang(code); setOpen(false); }}
+                    className="w-full flex items-center justify-between gap-3 px-3 py-2 text-xs font-medium cursor-pointer transition-colors"
+                    style={{ color: active ? "#93c5fd" : C.muted, background: active ? "rgba(75,142,239,0.10)" : "transparent" }}
+                    onMouseEnter={(e) => { if (!active) e.currentTarget.style.background = "rgba(75,142,239,0.07)"; }}
+                    onMouseLeave={(e) => { if (!active) e.currentTarget.style.background = "transparent"; }}
+                  >
+                    <span><span className="uppercase opacity-50 mr-1.5">{code}</span>{label}</span>
+                    {active && <Check size={12} strokeWidth={2.5} />}
+                  </button>
+                );
+              })}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 /* ── Theme toggle ────────────────────────────────────────────────────── */
-function ThemeToggle({ theme, toggle }: { theme: "dark" | "light"; toggle: () => void }) {
+function ThemeToggle({ theme, toggle }: { theme: ThemeName; toggle: () => void }) {
   return (
     <motion.button
       whileTap={{ scale: 0.88 }}
@@ -65,11 +104,13 @@ function ThemeToggle({ theme, toggle }: { theme: "dark" | "light"; toggle: () =>
       style={{ border: `1px solid ${C.border}`, color: C.muted, background: "transparent" }}
       onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(75,142,239,0.10)"; }}
       onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
-      aria-label="Toggle theme"
+      aria-label="Change theme"
     >
-      {theme === "dark"
-        ? <Sun  size={13} strokeWidth={2} style={{ color: "#fbbf24" }} />
-        : <Moon size={13} strokeWidth={2} style={{ color: "#818cf8" }} />}
+      {theme === "light"
+        ? <Sun      size={13} strokeWidth={2} style={{ color: "#fbbf24" }} />
+        : theme === "midnight"
+          ? <MoonStar size={13} strokeWidth={2} style={{ color: "#818cf8" }} />
+          : <Moon     size={13} strokeWidth={2} style={{ color: "#818cf8" }} />}
     </motion.button>
   );
 }

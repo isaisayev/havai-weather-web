@@ -6,6 +6,7 @@ import {
   motion, useScroll, useTransform, useSpring, useMotionValue, useInView, animate,
 } from "framer-motion";
 import { useApp } from "@/lib/context";
+import type { Lang } from "@/lib/translations";
 import {
   CloudSun, ArrowUpRight, Download, Menu, X, Globe,
   MessageSquare, MapPin, ShieldCheck,
@@ -314,7 +315,7 @@ function ThemeToggle({ dark, onToggle, t }: { dark: boolean; onToggle: () => voi
 
 /* ── Landing navbar ────────────────────────────────────────────────── */
 function LandingNav({ c, lang, setLang, t, dark, toggleTheme }: {
-  c: Copy; lang: "az" | "en"; setLang: (l: "az" | "en") => void;
+  c: Copy; lang: Lang; setLang: (l: Lang) => void;
   t: Tokens; dark: boolean; toggleTheme: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -657,7 +658,8 @@ function FeatureRow({ label, premium, free, t }: { label: string; premium: boole
 /* ── Page ──────────────────────────────────────────────────────────── */
 export default function LandingPage() {
   const { lang, setLang } = useApp();
-  const c = copy[lang] as Copy;
+  // Landing marketinq mətni az/en-dir — tr/ru üçün en-ə fallback (çökmə olmasın)
+  const c = (copy[lang as "az" | "en"] ?? copy.en) as Copy;
 
   const [dark, setDark] = useState(true);
   useEffect(() => {

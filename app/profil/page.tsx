@@ -8,9 +8,10 @@ import { useApp } from "@/lib/context";
 import { t } from "@/lib/translations";
 import { supabase } from "@/lib/supabase";
 import {
-  Globe, Crown, LogOut,
-  User, Mail, Zap, ArrowRight, Bookmark, X, Shield, Loader2, Star,
+  Crown, LogOut,
+  User, Mail, Zap, ArrowRight, Bookmark, X, Shield, Loader2, Star, ChevronRight,
 } from "lucide-react";
+import { toast } from "@/lib/toast";
 import NotificationSettingsCard from "@/components/NotificationSettingsCard";
 import ProfileSettingsCard from "@/components/ProfileSettingsCard";
 
@@ -52,9 +53,19 @@ function SectionEyebrow({ children }: { children: React.ReactNode }) {
 
 /* ── Page ────────────────────────────────────────────────────────────── */
 export default function ProfilPage() {
-  const { lang, setLang, city, setCity, isPremium, setIsPremium, authState, user, logout, savedCities, removeCity } = useApp();
+  const { lang, city, setCity, isPremium, setIsPremium, authState, user, logout, savedCities, removeCity } = useApp();
   const tr = t[lang];
   const router = useRouter();
+
+  // Haqqında bölməsi — mobil app ilə eyni (Versiya, Əlaqə, Qiymət ver)
+  const ABOUT = {
+    az: { title: "Haqqında", version: "Versiya", contact: "Əlaqə", rate: "Qiymət ver", rateMsg: "Tezliklə App Store-da mövcud olacaq." },
+    en: { title: "About",       version: "Version", contact: "Contact",  rate: "Rate app",  rateMsg: "Coming soon to the App Store." },
+    tr: { title: "Hakkında",    version: "Sürüm",   contact: "İletişim", rate: "Puanla",    rateMsg: "Yakında App Store'da." },
+    ru: { title: "О приложении", version: "Версия", contact: "Контакт",  rate: "Оценить",   rateMsg: "Скоро в App Store." },
+  };
+  const ab = ABOUT[lang] ?? ABOUT.en;
+  const CONTACT_EMAIL = "isa03082001@gmail.com";
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -303,50 +314,39 @@ export default function ProfilPage() {
         <NotificationSettingsCard />
       )}
 
-      {/* ── Language ─────────────────────────────────────────────────── */}
-      <motion.div {...up(0.16)}>
-        <div style={CARD}>
-          <div className="p-4">
-            <SectionEyebrow>{tr.language}</SectionEyebrow>
-            <div className="flex p-1 rounded-2xl gap-1"
-              style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.06)" }}>
-              {(["az", "en"] as const).map((l) => {
-                const active = lang === l;
-                return (
-                  <motion.button key={l} whileTap={{ scale: 0.96 }}
-                    onClick={() => setLang(l)}
-                    className="flex-1 py-2.5 rounded-xl text-sm font-semibold cursor-pointer transition-all duration-200 flex items-center justify-center gap-2"
-                    style={active
-                      ? { background: "rgba(75,142,239,0.18)", border: `1px solid rgba(75,142,239,0.30)`, color: "#93c5fd" }
-                      : { background: "transparent", border: "1px solid transparent", color: C.dimmed }}>
-                    {l === "az" ? `🇦🇿 ${tr.azLang}` : `🇬🇧 ${tr.enLang}`}
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* ── App info ─────────────────────────────────────────────────── */}
+      {/* ── Haqqında (mobil app ilə eyni) ────────────────────────────── */}
       <motion.div {...up(0.19)}>
         <div style={CARD}>
           <div className="p-4">
-            <SectionEyebrow>{lang === "az" ? "Tətbiq haqqında" : "About"}</SectionEyebrow>
-            {[
-              { label: lang === "az" ? "Versiya"      : "Version",        value: "1.0.0"          },
-              { label: lang === "az" ? "Framework"    : "Framework",      value: "Next.js 16"     },
-              { label: lang === "az" ? "Hava mənbəyi" : "Weather source", value: "OpenWeatherMap" },
-              { label: lang === "az" ? "AI mühərriki" : "AI engine",      value: "GPT-4o-mini"    },
-            ].map((item, i, arr) => (
-              <div key={i}>
-                <div className="flex justify-between items-center py-2.5">
-                  <span className="text-sm" style={{ color: C.muted }}>{item.label}</span>
-                  <span className="text-sm font-semibold" style={{ color: C.text }}>{item.value}</span>
-                </div>
-                {i < arr.length - 1 && <div className="h-px" style={{ background: "rgba(75,142,239,0.07)" }} />}
-              </div>
-            ))}
+            <SectionEyebrow>{ab.title}</SectionEyebrow>
+
+            {/* Versiya */}
+            <div className="flex justify-between items-center py-2.5">
+              <span className="text-sm" style={{ color: C.muted }}>{ab.version}</span>
+              <span className="text-sm font-semibold" style={{ color: C.text }}>1.0.0</span>
+            </div>
+
+            <div className="h-px" style={{ background: "rgba(75,142,239,0.07)" }} />
+
+            {/* Əlaqə → mailto */}
+            <a href={`mailto:${CONTACT_EMAIL}`}
+              className="flex justify-between items-center py-2.5 cursor-pointer">
+              <span className="flex items-center gap-2 text-sm" style={{ color: C.muted }}>
+                <Mail size={14} style={{ color: C.dimmed }} /> {ab.contact}
+              </span>
+              <ChevronRight size={15} style={{ color: C.dimmed }} />
+            </a>
+
+            <div className="h-px" style={{ background: "rgba(75,142,239,0.07)" }} />
+
+            {/* Qiymət ver → toast */}
+            <button onClick={() => toast.info(ab.rate, ab.rateMsg)}
+              className="w-full flex justify-between items-center py-2.5 cursor-pointer">
+              <span className="flex items-center gap-2 text-sm" style={{ color: C.muted }}>
+                <Star size={14} style={{ color: C.dimmed }} /> {ab.rate}
+              </span>
+              <ChevronRight size={15} style={{ color: C.dimmed }} />
+            </button>
           </div>
         </div>
       </motion.div>

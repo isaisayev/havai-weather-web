@@ -27,7 +27,7 @@ const WeatherMapCard = dynamic(() => import("@/components/WeatherMapCard"), {
 import {
   Search, Droplets, Wind, Eye, Sunrise, Sunset, Gauge,
   Loader2, MapPin, LocateFixed, Bookmark, BookmarkCheck,
-  Moon, Sun, Bot, Crown, CalendarDays, MessageSquare,
+  Moon, Sun, Bot, Crown, MessageSquare,
   ChevronRight,
 } from "lucide-react";
 
@@ -352,7 +352,7 @@ export default function HavaPage() {
   );
 
   const features = [
-    { icon:CalendarDays, href:"/proqnoz",     color:"#60a5fa", title:tr.forecast,  sub:lang==="az"?"7 günlük":"7-day" },
+    { icon:Bookmark,     href:"/saved",       color:"#60a5fa", title:tr.saved,     sub:lang==="az"?"Şəhərlər":"Cities" },
     { icon:Bot,          href:"/ai-meslehet", color:"#a78bfa", title:tr.aiAdvice,  sub:lang==="az"?"Geyim & plan":"Outfit & plan" },
     { icon:MessageSquare,href:"/ai-chat",     color:"#22d3ee", title:tr.aiChat,    sub:lang==="az"?"AI söhbəti":"AI chat" },
     { icon:Crown,        href:"/premium",     color:"#fbbf24", title:tr.premium,   sub:lang==="az"?"Bütün AI":"All AI" },
@@ -565,7 +565,8 @@ export default function HavaPage() {
           </div>
 
           {/* ── Nowcast + Sağlamlıq (Open-Meteo) ──────────────────── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {/* flex — biri gizlənəndə (məs. yağış yoxdursa Nowcast null) digəri tam eni tutur */}
+          <div className="flex flex-col md:flex-row gap-3 md:items-stretch">
             <NowcastCard lat={lat ?? undefined} lon={lon ?? undefined} lang={lang} />
             <HealthCard lat={lat ?? undefined} lon={lon ?? undefined} lang={lang} isPremium={isPremium} />
           </div>

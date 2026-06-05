@@ -6,7 +6,9 @@ import {
   Pencil, Lock, LogOut, Trash2,
   Check, X, Eye, EyeOff, Loader2,
   Thermometer, ChevronRight,
+  Moon, MoonStar, Sun, Globe,
 } from "lucide-react";
+import { t, type Lang } from "@/lib/translations";
 import { supabase } from "@/lib/supabase";
 import { useApp } from "@/lib/context";
 import { useRouter } from "next/navigation";
@@ -199,8 +201,20 @@ function PasswordSection({ az }: { az: boolean }) {
 
 /* ── Əsas kart ───────────────────────────────────────────────────────── */
 export default function ProfileSettingsCard() {
-  const { lang, user, unit, setUnit, logout, authState } = useApp();
+  const { lang, setLang, theme, setTheme, user, unit, setUnit, logout, authState } = useApp();
   const az = lang === "az";
+
+  const THEME_OPTS = [
+    { key: "dark"     as const, Icon: Moon,     label: { az: "Tünd",  en: "Dark",     tr: "Koyu", ru: "Тёмная"   } },
+    { key: "midnight" as const, Icon: MoonStar, label: { az: "Gecə",  en: "Midnight", tr: "Gece", ru: "Полночь"  } },
+    { key: "light"    as const, Icon: Sun,      label: { az: "Açıq",  en: "Light",    tr: "Açık", ru: "Светлая"  } },
+  ];
+  const LANG_OPTS: { key: Lang; label: string }[] = [
+    { key: "az", label: t[lang].azLang },
+    { key: "en", label: t[lang].enLang },
+    { key: "tr", label: t[lang].trLang },
+    { key: "ru", label: t[lang].ruLang },
+  ];
   const router = useRouter();
 
   const [isEmailUser, setIsEmailUser] = useState(false);
@@ -349,6 +363,52 @@ export default function ProfileSettingsCard() {
                 </button>
               ))}
             </div>
+          </div>
+
+          <Divider />
+
+          {/* ── Görünüş (mövzu) ───────────────────────────────────── */}
+          <SectionEyebrow>{az ? "Görünüş" : "Appearance"}</SectionEyebrow>
+          <div className="grid grid-cols-3 gap-2 py-1.5">
+            {THEME_OPTS.map(({ key, Icon, label }) => {
+              const active = theme === key;
+              return (
+                <button key={key} onClick={() => setTheme(key)}
+                  className="flex flex-col items-center gap-1.5 py-2.5 rounded-xl cursor-pointer transition-all duration-200"
+                  style={active
+                    ? { background: "rgba(75,142,239,0.16)", border: "1px solid rgba(75,142,239,0.40)" }
+                    : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)" }}>
+                  <Icon size={17} style={{ color: active ? "#4b8eef" : C.dimmed }} />
+                  <span className="text-[11px] font-semibold" style={{ color: active ? "#93c5fd" : C.dimmed }}>
+                    {label[lang]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <Divider />
+
+          {/* ── Dil ───────────────────────────────────────────────── */}
+          <SectionEyebrow>{az ? "Dil" : "Language"}</SectionEyebrow>
+          <div className="flex items-center gap-2 mb-2 pt-0.5">
+            <Globe size={13} style={{ color: C.dimmed }} />
+            <span className="text-sm" style={{ color: C.muted }}>{az ? "Tətbiq dili" : "App language"}</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 pb-1.5">
+            {LANG_OPTS.map(({ key, label }) => {
+              const active = lang === key;
+              return (
+                <button key={key} onClick={() => setLang(key)}
+                  className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold cursor-pointer transition-all duration-200"
+                  style={active
+                    ? { background: "rgba(75,142,239,0.16)", border: "1px solid rgba(75,142,239,0.40)", color: "#93c5fd" }
+                    : { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.07)", color: C.dimmed }}>
+                  <span className="uppercase opacity-50 text-[10px]">{key}</span>
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
           <Divider />

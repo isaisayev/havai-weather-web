@@ -27,6 +27,7 @@ export type ThemeName = "dark" | "light" | "midnight";
 interface AppContextType {
   theme: ThemeName;
   toggleTheme: () => void;
+  setTheme: (t: ThemeName) => void;
   unit: "C" | "F";
   setUnit: (u: "C" | "F") => void;
   lang: Lang;
@@ -72,11 +73,17 @@ async function fetchWeather(
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<ThemeName>("dark");
+  const [theme, setThemeState] = useState<ThemeName>("dark");
+
+  // Birbaşa mövzu təyini (profil seçicisi üçün) — saxlamaqla birlikdə
+  function setTheme(name: ThemeName) {
+    setThemeState(name);
+    try { localStorage.setItem("wm_theme", name); } catch {}
+  }
 
   // 3 mövzu arasında dövr: dark → midnight → light → dark
   function toggleTheme() {
-    setTheme(t => {
+    setThemeState(t => {
       const next: ThemeName = t === "dark" ? "midnight" : t === "midnight" ? "light" : "dark";
       try { localStorage.setItem("wm_theme", next); } catch {}
       return next;
@@ -389,7 +396,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unit, setUnit,
       lang, setLang,
       city, setCity,
-      theme, toggleTheme,
+      theme, toggleTheme, setTheme,
       lat, lon, setCoords,
       weather, weatherError, isLoading,
       authState, user,
