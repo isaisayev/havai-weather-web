@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -36,8 +37,21 @@ function getTabs(authState: string): TabItem[] {
 export default function BottomNav() {
   const pathname  = usePathname();
   const { lang, authState } = useApp();
+  const [keyboardOpen, setKeyboardOpen] = React.useState(false);
+
+  // Mobil klaviatura açıldıqda BottomNav-ı gizlət — input-u örtməmək üçün.
+  // visualViewport hündürlüyü azalanda klaviatura açılıb deməkdir.
+  React.useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const threshold = window.screen.height * 0.15; // ekranın 15%-dən çox azalsa klaviatura
+    const onResize = () => setKeyboardOpen(window.screen.height - vv.height > threshold);
+    vv.addEventListener("resize", onResize);
+    return () => vv.removeEventListener("resize", onResize);
+  }, []);
 
   if (HIDE_ON.includes(pathname)) return null;
+  if (keyboardOpen) return null;
 
   const tabs = getTabs(authState);
 

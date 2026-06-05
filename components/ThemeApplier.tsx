@@ -8,11 +8,9 @@ export default function ThemeApplier() {
 
   useEffect(() => {
     const html = document.documentElement;
-    if (theme === "dark") {
-      html.classList.add("dark");
-    } else {
-      html.classList.remove("dark");
-    }
+    // midnight = dark + qara fon override → hər iki class əlavə olunur
+    html.classList.toggle("dark", theme === "dark" || theme === "midnight");
+    html.classList.toggle("midnight", theme === "midnight");
   }, [theme]);
 
   return null;

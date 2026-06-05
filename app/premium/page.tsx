@@ -153,7 +153,7 @@ export default function PremiumPage() {
         "Priority support",
       ];
 
-  // $14.99/ay · $9.99/ay illik ($119.88/il) — 33% endirim
+  // $2.99/ay · İllik $19.99/il ($1.67/ay) — 44% endirim
   const plans: HAVAIPlan[] = [
     {
       id: "free",
@@ -169,8 +169,8 @@ export default function PremiumPage() {
     {
       id: "premium",
       name: "Premium",
-      price: 14.99,
-      yearlyPrice: 9.99,   // $119.88/il → 33% endirim
+      price: 2.99,
+      yearlyPrice: 1.67,   // $19.99/il → 44% endirim
       period: isAz ? "ay" : "month",
       features: PREM_FEATURES,
       description: isAz ? "AI ilə gücləndirilmiş proqnoz" : "AI-powered weather forecast",
@@ -317,12 +317,12 @@ export default function PremiumPage() {
           title={isAz ? "Planınızı seçin" : "Choose your plan"}
           description={
             isAz
-              ? "İllik planda $119.88/il — aylıq $9.99. İstənilən vaxt ləğv edə bilərsiniz."
-              : "Annual plan: $119.88/year — just $9.99/month. Cancel anytime."
+              ? "İllik planda $19.99/il — aylıq $1.67. İstənilən vaxt ləğv edə bilərsiniz."
+              : "Annual plan: $19.99/year — just $1.67/month. Cancel anytime."
           }
           monthlyLabel={isAz ? "Aylıq" : "Monthly"}
-          yearlyLabel={isAz ? "İllik  (-33%)" : "Yearly  (-33%)"}
-          saveBadge="-33%"
+          yearlyLabel={isAz ? "İllik  (-44%)" : "Yearly  (-44%)"}
+          saveBadge="-44%"
         />
       </div>
     </>

@@ -8,7 +8,7 @@ import { t } from "@/lib/translations";
 import { supabase } from "@/lib/supabase";
 import { AIAdvice, WalkingRoute } from "@/lib/mockData";
 import {
-  Bot, Shirt, CalendarDays, AlertTriangle, CheckCircle2,
+  Bot, Shirt, AlertTriangle, CheckCircle2,
   RotateCw, Crown, Sparkles, Loader2,
   Navigation, ExternalLink,
 } from "lucide-react";
@@ -275,17 +275,30 @@ export default function AIMeslehetPage() {
                   </span>
                   {tr.clothing}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {(advice.clothing ?? []).map((item, i) => (
-                    <motion.span key={i}
-                      initial={{ opacity:0, scale:0.85 }} animate={{ opacity:1, scale:1 }}
-                      transition={{ delay: i * 0.06 }}
-                      className="inline-flex items-center px-3 py-1.5 rounded-full text-sm"
-                      style={{ background:"rgba(244,114,182,0.10)",
-                        border:"1px solid rgba(244,114,182,0.22)", color:"#f9a8d4" }}>
-                      {item}
-                    </motion.span>
-                  ))}
+                <div className="flex flex-col gap-2.5">
+                  {(advice.clothing ?? []).map((item: unknown, i: number) => {
+                    // Yeni format: {category, item, why} — köhnə: string
+                    const isObj = item && typeof item === "object";
+                    const name = isObj ? (item as { item?: string }).item ?? "" : String(item);
+                    const why  = isObj ? (item as { why?: string }).why ?? "" : "";
+                    return (
+                      <motion.div key={i}
+                        initial={{ opacity:0, y:6 }} animate={{ opacity:1, y:0 }}
+                        transition={{ delay: i * 0.06 }}
+                        className="flex items-start gap-3 px-3 py-2.5 rounded-xl"
+                        style={{ background:"rgba(244,114,182,0.08)",
+                          border:"1px solid rgba(244,114,182,0.18)" }}>
+                        <span className="w-5 h-5 rounded-full flex items-center justify-center shrink-0 mt-0.5"
+                          style={{ background:"rgba(244,114,182,0.18)" }}>
+                          <Shirt size={11} style={{ color:"#f472b6" }}/>
+                        </span>
+                        <div>
+                          <p style={{ fontSize:14, fontWeight:700, color:"#f9a8d4" }}>{name}</p>
+                          {why && <p style={{ fontSize:12, color:C.muted, marginTop:1 }}>{why}</p>}
+                        </div>
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -315,43 +328,6 @@ export default function AIMeslehetPage() {
             )}
           </motion.div>
 
-          {/* Günlük plan */}
-          <motion.div initial={{ opacity:0, y:10 }} animate={{ opacity:1, y:0 }}
-            transition={{ duration:0.35, delay:0.12 }}>
-            <div style={{ ...glass({ padding:0, overflow:"hidden" }), position:"relative" }}>
-              <div style={{ position:"absolute", inset:0, pointerEvents:"none",
-                background:"linear-gradient(135deg,rgba(75,142,239,0.09) 0%,transparent 55%)" }}/>
-              <div className="px-5 pt-4 pb-4 relative">
-                <p className="flex items-center gap-2 text-sm font-semibold"
-                  style={{ color:C.text, marginBottom:16 }}>
-                  <span className="w-7 h-7 rounded-xl flex items-center justify-center"
-                    style={{ background:"rgba(75,142,239,0.12)", border:`1px solid ${C.border}` }}>
-                    <CalendarDays size={14} strokeWidth={2} style={{ color:"#60a5fa" }}/>
-                  </span>
-                  {tr.dailyPlan}
-                </p>
-                <div className="space-y-4">
-                  {[
-                    { emoji:"🌅", label:tr.morning,   value:advice.morningPlan   },
-                    { emoji:"☀️", label:tr.afternoon,  value:advice.afternoonPlan },
-                    { emoji:"🌙", label:tr.evening,    value:advice.eveningPlan   },
-                  ].map(({ emoji, label, value }, i) => (
-                    <motion.div key={label}
-                      initial={{ opacity:0, x:-8 }} animate={{ opacity:1, x:0 }}
-                      transition={{ delay:0.12 + i * 0.08 }}
-                      className="flex gap-3">
-                      <span style={{ fontSize:20, flexShrink:0 }}>{emoji}</span>
-                      <div>
-                        <p style={{ fontSize:9, textTransform:"uppercase", letterSpacing:"0.14em",
-                          fontWeight:700, color:C.dim, marginBottom:3 }}>{label}</p>
-                        <p style={{ fontSize:13, color:C.muted, lineHeight:1.55 }}>{value}</p>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </motion.div>
 
           {/* Gəzinti marşrutu */}
           {advice.walkingRoute && (

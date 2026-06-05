@@ -19,10 +19,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { billing } = await req.json();
+  const { billing, returnUrl } = await req.json();
   const origin = process.env.NEXT_PUBLIC_APP_URL || req.headers.get("origin") || "http://localhost:3000";
 
   const isYearly = billing === "yearly";
+
+  // Mobil app deep link-i varsa, ödənişdən sonra app-ə qaytaran körpü səhifəyə yönlət
+  const appReturn = typeof returnUrl === "string" && returnUrl.length > 3 && returnUrl.length < 400
+    ? returnUrl : null;
+  const successUrl = appReturn
+    ? `${origin}/app-return?status=success&to=${encodeURIComponent(appReturn)}`
+    : `${origin}/premium?success=true&session_id={CHECKOUT_SESSION_ID}`;
+  const cancelUrl = appReturn
+    ? `${origin}/app-return?status=cancel&to=${encodeURIComponent(appReturn)}`
+    : `${origin}/premium`;
 
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
@@ -34,7 +44,7 @@ export async function POST(req: Request) {
             name: "HAVAİ Premium",
             description: isYearly ? "İllik abunəlik" : "Aylıq abunəlik",
           },
-          unit_amount: isYearly ? 4788 : 499,
+          unit_amount: isYearly ? 1999 : 299,
         },
         quantity: 1,
       },
@@ -42,8 +52,8 @@ export async function POST(req: Request) {
     metadata: {
       user_id: user.id,
     },
-    success_url: `${origin}/premium?success=true&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/premium`,
+    success_url: successUrl,
+    cancel_url: cancelUrl,
   });
 
   return NextResponse.json({ url: session.url });

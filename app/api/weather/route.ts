@@ -78,9 +78,27 @@ export async function GET(req: NextRequest) {
   const localTime = utcTime(cur.dt, tz);
   const isDay     = cur.dt >= cur.sys.sunrise && cur.dt < cur.sys.sunset;
 
+  // ── Şəhər adı ────────────────────────────────────────────
+  // OWM hava cavabı bəzən boş "name" qaytarır (ad qeyd olunmayan koordinatlar) —
+  // o halda reverse geocoding ilə düzgün, dilə uyğun ad alırıq.
+  let cityName = (cur.name as string) ?? "";
+  if (!cityName && cur.coord) {
+    try {
+      const geoRes = await fetch(
+        `${OWM}/geo/1.0/reverse?lat=${cur.coord.lat}&lon=${cur.coord.lon}&limit=1&appid=${apiKey}`,
+        { next: { revalidate: 86400 } }
+      );
+      if (geoRes.ok) {
+        const geo = await geoRes.json();
+        const g = geo?.[0];
+        if (g) cityName = g.local_names?.[owmLang] ?? g.name ?? cityName;
+      }
+    } catch {}
+  }
+
   // ── Current ─────────────────────────────────────────────
   const current = {
-    city:        cur.name as string,
+    city:        cityName,
     country:     cur.sys.country as string,
     temp:        Math.round(cur.main.temp),
     feelsLike:   Math.round(cur.main.feels_like),

@@ -22,8 +22,10 @@ export interface SavedCity {
   lon: number | null;
 }
 
+export type ThemeName = "dark" | "light" | "midnight";
+
 interface AppContextType {
-  theme: "dark" | "light";
+  theme: ThemeName;
   toggleTheme: () => void;
   unit: "C" | "F";
   setUnit: (u: "C" | "F") => void;
@@ -70,11 +72,12 @@ async function fetchWeather(
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<ThemeName>("dark");
 
+  // 3 mövzu arasında dövr: dark → midnight → light → dark
   function toggleTheme() {
     setTheme(t => {
-      const next = t === "dark" ? "light" : "dark";
+      const next: ThemeName = t === "dark" ? "midnight" : t === "midnight" ? "light" : "dark";
       try { localStorage.setItem("wm_theme", next); } catch {}
       return next;
     });
@@ -246,9 +249,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const raw     = localStorage.getItem("havai-demo-user");
 
       const lsUnit  = localStorage.getItem("wm_unit");
-      if (lsLang === "az" || lsLang === "en") setLang(lsLang);
+      if (lsLang === "az" || lsLang === "en" || lsLang === "tr" || lsLang === "ru") setLang(lsLang);
       if (lsCity) _setCity(lsCity);
-      if (lsTheme === "dark" || lsTheme === "light") setTheme(lsTheme);
+      if (lsTheme === "dark" || lsTheme === "light" || lsTheme === "midnight") setTheme(lsTheme);
       if (lsUnit === "C" || lsUnit === "F") setUnitState(lsUnit);
       if (raw) setMockUser(JSON.parse(raw));
 
@@ -259,7 +262,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!isNaN(cachedLat) && !isNaN(cachedLon)) {
         setLat(cachedLat); setLon(cachedLon);
         skipNextCityLoad.current = true;
-        const currentLang = (lsLang === "az" || lsLang === "en") ? lsLang : "az";
+        const currentLang: Lang = (lsLang === "az" || lsLang === "en" || lsLang === "tr" || lsLang === "ru") ? lsLang : "az";
         setIsLoading(true);
         fetchWeather({ lat: cachedLat, lon: cachedLon }, currentLang).then(data => {
           if (data) { setWeather(data); setWeatherError(null); _setCity(data.current.city); }

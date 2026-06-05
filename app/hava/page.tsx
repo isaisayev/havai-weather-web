@@ -6,9 +6,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useApp } from "@/lib/context";
 import { t } from "@/lib/translations";
 import type { HourlyData } from "@/lib/mockData";
+import { conditionIcons } from "@/lib/mockData";
 import WeatherIllustration from "@/components/WeatherIllustration";
 import dynamic from "next/dynamic";
 import NotificationSetupModal from "@/components/NotificationSetupModal";
+import NowcastCard from "@/components/NowcastCard";
+import HealthCard from "@/components/HealthCard";
 
 const WeatherMapCard = dynamic(() => import("@/components/WeatherMapCard"), {
   ssr: false,
@@ -265,7 +268,7 @@ function HourlyCard({ hourly, condition, city, country, isDay, hour, lang }: {
 /* ══════════════════════════════════════════════════════════════════════ */
 export default function HavaPage() {
   const { lang, city, setCity, setCoords, weather, weatherError,
-          isLoading, authState, savedCities, saveCity, removeCity, lat, lon } = useApp();
+          isLoading, authState, isPremium, savedCities, saveCity, removeCity, lat, lon } = useApp();
   const tr = t[lang];
 
   const [query, setQuery]           = useState("");
@@ -561,6 +564,12 @@ export default function HavaPage() {
             </div>
           </div>
 
+          {/* ── Nowcast + Sağlamlıq (Open-Meteo) ──────────────────── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <NowcastCard lat={lat ?? undefined} lon={lon ?? undefined} lang={lang} />
+            <HealthCard lat={lat ?? undefined} lon={lon ?? undefined} lang={lang} isPremium={isPremium} />
+          </div>
+
           {/* ── ROW 2: 24h Card (full width) ──────────────────────── */}
           {weather?.hourly?.length ? (
             <HourlyCard
@@ -577,6 +586,35 @@ export default function HavaPage() {
               <Loader2 size={22} className="animate-spin" style={{color:C.dim}}/>
             </div>
           )}
+
+          {/* ── 7 günlük proqnoz (mobil home kimi) ────────────────── */}
+          {weather?.daily?.length ? (
+            <div style={glass({ padding: 16 })}>
+              <p style={{ fontSize:10, color:C.dim, textTransform:"uppercase", letterSpacing:"0.12em",
+                fontWeight:700, fontFamily:FJ, marginBottom:12 }}>
+                {lang==="az" ? "7 günlük proqnoz" : "7-day forecast"}
+              </p>
+              <div className="flex flex-col">
+                {weather.daily.map((day, i) => (
+                  <div key={i} className="flex items-center gap-3"
+                    style={{ padding:"10px 0", borderTop: i>0 ? "1px solid rgba(255,255,255,0.06)" : "none" }}>
+                    <div style={{ flex:1, minWidth:0 }}>
+                      <p style={{ fontSize:14, fontWeight:600, color:C.text, fontFamily:FJ }}>{day.day}</p>
+                      <p style={{ fontSize:11, color:C.dim, fontFamily:FJ }}>{day.date}</p>
+                    </div>
+                    <span style={{ fontSize:20 }}>{conditionIcons[day.condition] ?? "☀️"}</span>
+                    {day.precipChance > 0 && (
+                      <span style={{ fontSize:12, color:"#60a5fa", minWidth:40, fontFamily:FJ }}>💧{day.precipChance}%</span>
+                    )}
+                    <div style={{ display:"flex", gap:8, alignItems:"center" }}>
+                      <span style={{ fontSize:15, fontWeight:700, color:C.text, minWidth:38, textAlign:"right", fontFamily:FJ }}>{day.high}°</span>
+                      <span style={{ fontSize:15, color:C.dim, minWidth:38, textAlign:"right", fontFamily:FJ }}>{day.low}°</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
 
           {/* ── ROW 3: Feature cards ──────────────────────────────── */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

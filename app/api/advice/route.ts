@@ -133,7 +133,12 @@ Hava məlumatları:
 
 Aşağıdakı formatda JSON cavab ver (başqa heç nə yazma, yalnız JSON):
 {
-  "clothing": ["geyim 1", "geyim 2", "geyim 3"],
+  "clothing": [
+    {"category": "ust", "item": "Geyim adı", "why": "Niyə lazımdır (1 cümlə)"},
+    {"category": "alt", "item": "Geyim adı", "why": "Niyə lazımdır"},
+    {"category": "ayaqqabi", "item": "Ayaqqabı növü", "why": "Niyə uyğundur"},
+    {"category": "aksesuar", "item": "Aksesuar adı", "why": "Niyə lazımdır"}
+  ],
   "morningPlan": "Səhər planı cümləsi",
   "afternoonPlan": "Gündüz planı cümləsi",
   "eveningPlan": "Axşam planı cümləsi",
@@ -176,7 +181,12 @@ Weather data:
 
 Respond ONLY with JSON in this format (no other text):
 {
-  "clothing": ["item 1", "item 2", "item 3"],
+  "clothing": [
+    {"category": "top", "item": "Clothing name", "why": "Why it's needed (1 sentence)"},
+    {"category": "bottom", "item": "Clothing name", "why": "Why it's suitable"},
+    {"category": "footwear", "item": "Footwear type", "why": "Why it's appropriate"},
+    {"category": "accessory", "item": "Accessory name", "why": "Why it's needed"}
+  ],
   "morningPlan": "Morning plan sentence",
   "afternoonPlan": "Afternoon plan sentence",
   "eveningPlan": "Evening plan sentence",

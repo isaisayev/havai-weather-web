@@ -4,12 +4,12 @@ import { useState, useRef, useEffect, forwardRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { useApp, AuthState, AppUser } from "@/lib/context";
+import { useApp, AuthState, AppUser, ThemeName } from "@/lib/context";
 import { t, Lang } from "@/lib/translations";
 import {
   Home, CalendarDays, Bot, MessageSquare,
   Crown, Globe, CloudSun, Lock,
-  LogOut, User, ChevronDown, Zap, Sun, Moon,
+  LogOut, User, ChevronDown, Zap, Sun, Moon, MoonStar,
 } from "lucide-react";
 import NotificationBell from "@/components/NotificationBell";
 
@@ -36,19 +36,21 @@ const coreNavItems = [
 const LOCKED_ROUTES = ["/ai-meslehet", "/ai-chat"];
 
 /* ── Language toggle ─────────────────────────────────────────────────── */
+const LANG_CYCLE: Lang[] = ["az", "en", "tr", "ru"];
 function LangToggle({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const next = LANG_CYCLE[(LANG_CYCLE.indexOf(lang) + 1) % LANG_CYCLE.length];
   return (
     <motion.button
       whileTap={{ scale: 0.88 }}
-      onClick={() => setLang(lang === "az" ? "en" : "az")}
+      onClick={() => setLang(next)}
       className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer select-none"
       style={{ border: `1px solid ${C.border}`, color: C.muted, background: "transparent" }}
       onMouseEnter={(e) => { e.currentTarget.style.background = "rgba(75,142,239,0.10)"; e.currentTarget.style.color = C.text; }}
       onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}
-      aria-label="Toggle language"
+      aria-label="Change language"
     >
       <Globe size={11} strokeWidth={2.2} />
-      {lang === "az" ? "EN" : "AZ"}
+      {lang.toUpperCase()}
     </motion.button>
   );
 }
