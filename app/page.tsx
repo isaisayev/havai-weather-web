@@ -8,7 +8,7 @@ import {
 import { useApp } from "@/lib/context";
 import type { Lang } from "@/lib/translations";
 import {
-  CloudSun, ArrowUpRight, Download, Menu, X, Globe,
+  CloudSun, ArrowUpRight, Download, Menu, X, Globe, ChevronDown,
   MessageSquare, MapPin, ShieldCheck,
   Check, Sun, Droplets, Wind, Moon, Cloud, CloudRain, Loader2,
 } from "lucide-react";
@@ -148,7 +148,7 @@ const copy = {
       sub: "Pulsuz başla, istədiyin vaxt Premium-a keç.",
       rows: ["Real-vaxt hava", "7 günlük proqnoz", "Yağış radari", "AI məsləhəti & plan", "AI çat (4 rol)"],
       free:    { name: "Pulsuz",  price: "$0",     per: "həmişəlik", has: [true,false,true,false,false], cta: "Başla" },
-      premium: { name: "Premium", price: "$14.99", per: "ay · illik $9.99/ay", has: [true,true,true,true,true], cta: "Premium Al" },
+      premium: { name: "Premium", price: "$2.99", per: "ay · illik $19.99 (-44%)", has: [true,true,true,true,true], cta: "Premium Al" },
     },
     ctaBand: {
       titleA: "Havanı qabaqla.", titleB: "Yeni səviyyəyə çıx.",
@@ -200,7 +200,7 @@ const copy = {
       sub: "Start free, upgrade to Premium anytime.",
       rows: ["Real-time weather", "7-day forecast", "Rain radar", "AI advice & plan", "AI chat (4 modes)"],
       free:    { name: "Free",    price: "$0",     per: "forever", has: [true,false,true,false,false], cta: "Get Started" },
-      premium: { name: "Premium", price: "$14.99", per: "month · yearly $9.99/mo", has: [true,true,true,true,true], cta: "Get Premium" },
+      premium: { name: "Premium", price: "$2.99", per: "month · yearly $19.99 (-44%)", has: [true,true,true,true,true], cta: "Get Premium" },
     },
     ctaBand: {
       titleA: "Stay ahead of the weather.", titleB: "Plan at a new level.",
@@ -208,6 +208,110 @@ const copy = {
       primary: "Get Started", app: "Get the App",
     },
     footer: { tagline: "Weather assistant powered by artificial intelligence.", rights: "All rights reserved." },
+  },
+  tr: {
+    nav: { features: "Özellikler", how: "Nasıl çalışır", pricing: "Fiyatlandırma", signin: "Giriş", getApp: "Uygulamayı İndir", start: "Başla" },
+    hero: {
+      eyebrow: "HAVA YENİDEN TASARLANDI",
+      titleA: "Akıllı hava tahmininde",
+      titleB: "yeni bir standart",
+      sub: "HAVAİ gerçek zamanlı havayı, 7 günlük tahminleri ve yapay zekayı tek bir akıllı sistemde birleştirir — gününü netlik ve güvenle planla.",
+      ctaPrimary: "Başla", ctaApp: "Uygulamayı İndir", soon: "Yakında",
+      preview: { city: "Bakü", cond: "Güneşli", feels: "Hissedilen: 26°", hum: "Nem 42%", wind: "Rüzgar 12 km/s", updated: "Az önce güncellendi" },
+    },
+    features: {
+      heading: "Havanın her detayı — tek bakışta",
+      intro: "Mevcut koşullardan yapay zeka önerilerine kadar — havanın her yönü tek bir yapılandırılmış görünümde.",
+      items: [
+        { n: "01", title: "Tam hava görünümü", desc: "Sıcaklık, nem, rüzgar — her şehir için canlı ve doğru.", tint: "rgba(75,142,239,0.09)", tintL: "rgba(45,104,204,0.07)" },
+        { n: "02", title: "Hassas tahmin takibi", desc: "Saatlik ve 7 günlük grafikler, yağış olasılığı.", tint: "rgba(129,140,248,0.09)", tintL: "rgba(124,111,247,0.07)" },
+        { n: "03", title: "Yapay Zeka Önerisi", desc: "Kıyafet önerisi, günlük plan ve 4 modlu AI sohbeti.", tint: "rgba(34,211,238,0.07)", tintL: "rgba(8,145,178,0.07)" },
+      ],
+    },
+    platform: {
+      titleA: "Tek uygulama.",
+      titleB: "Eksiksiz hava sistemi.",
+      sub: "Hava, tahmin ve yapay zeka tek noktada birleşir.",
+      core: "HAVAİ",
+      nodes: ["AI Zeka", "Tahmin", "Gerçek Zamanlı Hava", "Şehirler"],
+      items: [
+        { icon: MessageSquare, title: "AI hava sohbeti", desc: "Her sorunuza doğal dilde anında yanıt." },
+        { icon: MapPin, title: "Kayıtlı şehirler", desc: "Sevdiğin yerler arasında tek dokunuşla geç." },
+        { icon: ShieldCheck, title: "PWA desteği", desc: "Telefonuna uygulama gibi kur, her yerde kullan." },
+      ],
+    },
+    metrics: { title: "Rakamlarla HAVAİ", items: [
+      { num: 200, decimals: 0, suffix: "B+",  label: "Desteklenen şehir" },
+      { num: 7,   decimals: 0, suffix: " gün", label: "Tahmin derinliği" },
+      { num: 4,   decimals: 0, suffix: " mod", label: "AI sohbet modu" },
+      { num: 24,  decimals: 0, suffix: "/7",   label: "Canlı güncelleme" },
+    ]},
+    pricing: {
+      eyebrow: "FİYATLANDIRMA",
+      title: "Modern yaşam için tasarlandı.",
+      sub: "Ücretsiz başla, istediğin zaman Premium'a geç.",
+      rows: ["Gerçek zamanlı hava", "7 günlük tahmin", "Yağmur radarı", "AI önerisi & plan", "AI sohbet (4 mod)"],
+      free:    { name: "Ücretsiz", price: "$0",    per: "sonsuza dek", has: [true,false,true,false,false], cta: "Başla" },
+      premium: { name: "Premium",  price: "$2.99", per: "ay · yıllık $19.99 (-44%)", has: [true,true,true,true,true], cta: "Premium Al" },
+    },
+    ctaBand: {
+      titleA: "Havanın önüne geç.", titleB: "Yeni bir seviyeye çık.",
+      sub: "Uygulamayı indir ve havayı her yerde, her an önceden bil.",
+      primary: "Başla", app: "Uygulamayı İndir",
+    },
+    footer: { tagline: "Yapay zeka destekli hava asistanı.", rights: "Tüm hakları saklıdır." },
+  },
+  ru: {
+    nav: { features: "Возможности", how: "Как это работает", pricing: "Цены", signin: "Войти", getApp: "Скачать приложение", start: "Начать" },
+    hero: {
+      eyebrow: "ПОГОДА ПО-НОВОМУ",
+      titleA: "Новый стандарт",
+      titleB: "умного прогноза погоды",
+      sub: "HAVAİ объединяет погоду в реальном времени, прогноз на 7 дней и искусственный интеллект в одну умную систему — планируй день уверенно и точно.",
+      ctaPrimary: "Начать", ctaApp: "Скачать приложение", soon: "Скоро",
+      preview: { city: "Баку", cond: "Солнечно", feels: "Ощущается: 26°", hum: "Влажность 42%", wind: "Ветер 12 км/ч", updated: "Только что обновлено" },
+    },
+    features: {
+      heading: "Каждая деталь погоды — с одного взгляда",
+      intro: "От текущих условий до советов ИИ — каждый аспект погоды в одном структурированном виде.",
+      items: [
+        { n: "01", title: "Полная картина погоды", desc: "Температура, влажность, ветер — точно и в реальном времени для любого города.", tint: "rgba(75,142,239,0.09)", tintL: "rgba(45,104,204,0.07)" },
+        { n: "02", title: "Точное отслеживание прогноза", desc: "Почасовые и 7-дневные графики, вероятность осадков.", tint: "rgba(129,140,248,0.09)", tintL: "rgba(124,111,247,0.07)" },
+        { n: "03", title: "Советы ИИ", desc: "Рекомендации по одежде, план на день и AI-чат с 4 режимами.", tint: "rgba(34,211,238,0.07)", tintL: "rgba(8,145,178,0.07)" },
+      ],
+    },
+    platform: {
+      titleA: "Одно приложение.",
+      titleB: "Полная система погоды.",
+      sub: "Погода, прогноз и ИИ объединяются в одном месте.",
+      core: "HAVAİ",
+      nodes: ["ИИ-интеллект", "Прогноз", "Погода в реальном времени", "Города"],
+      items: [
+        { icon: MessageSquare, title: "AI-чат о погоде", desc: "Мгновенные ответы на любой вопрос на естественном языке." },
+        { icon: MapPin, title: "Сохранённые города", desc: "Переключайся между любимыми местами одним касанием." },
+        { icon: ShieldCheck, title: "Поддержка PWA", desc: "Установи как приложение на телефон и пользуйся где угодно." },
+      ],
+    },
+    metrics: { title: "HAVAİ в цифрах", items: [
+      { num: 200, decimals: 0, suffix: "К+",     label: "Городов поддерживается" },
+      { num: 7,   decimals: 0, suffix: " дней",  label: "Глубина прогноза" },
+      { num: 4,   decimals: 0, suffix: " режима", label: "Режима AI-чата" },
+      { num: 24,  decimals: 0, suffix: "/7",     label: "Обновления вживую" },
+    ]},
+    pricing: {
+      eyebrow: "ЦЕНЫ",
+      title: "Создано для современной жизни.",
+      sub: "Начни бесплатно, перейди на Premium в любой момент.",
+      rows: ["Погода в реальном времени", "Прогноз на 7 дней", "Радар осадков", "Советы и план ИИ", "AI-чат (4 режима)"],
+      free:    { name: "Бесплатно", price: "$0",    per: "навсегда", has: [true,false,true,false,false], cta: "Начать" },
+      premium: { name: "Premium",   price: "$2.99", per: "мес · год $19.99 (-44%)", has: [true,true,true,true,true], cta: "Купить Premium" },
+    },
+    ctaBand: {
+      titleA: "Будь на шаг впереди погоды.", titleB: "Планируй на новом уровне.",
+      sub: "Скачай приложение и опережай погоду где угодно.",
+      primary: "Начать", app: "Скачать приложение",
+    },
+    footer: { tagline: "Погодный ассистент на базе искусственного интеллекта.", rights: "Все права защищены." },
   },
 };
 type Copy = typeof copy.az;
@@ -313,6 +417,76 @@ function ThemeToggle({ dark, onToggle, t }: { dark: boolean; onToggle: () => voi
   );
 }
 
+/* ── Language options (mobil app ilə eyni) ─────────────────────────── */
+const LANGS: { code: Lang; label: string; flag: string }[] = [
+  { code: "en", label: "English",    flag: "🇬🇧" },
+  { code: "az", label: "Azərbaycan", flag: "🇦🇿" },
+  { code: "tr", label: "Türkçe",     flag: "🇹🇷" },
+  { code: "ru", label: "Русский",    flag: "🇷🇺" },
+];
+
+/* ── Language dropdown ─────────────────────────────────────────────── */
+function LanguageMenu({ lang, setLang, t, dark }: {
+  lang: Lang; setLang: (l: Lang) => void; t: Tokens; dark: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function onDoc(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    if (open) document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [open]);
+
+  const current = LANGS.find((l) => l.code === lang) ?? LANGS[0];
+
+  return (
+    <div ref={ref} className="relative">
+      <button onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all"
+        style={{ color: t.dimmed, background: `${t.accent}08`, border: `1px solid ${t.border}` }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = t.borderGlow; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.borderColor = t.border; }}>
+        <Globe size={11} />
+        <span>{current.code.toUpperCase()}</span>
+        <ChevronDown size={11} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }} />
+      </button>
+
+      {open && (
+        <motion.div
+          initial={{ opacity: 0, y: -6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.16, ease: EASE }}
+          className="absolute right-0 mt-2 py-1.5 rounded-xl min-w-[170px] z-50 overflow-hidden"
+          style={{
+            background: dark ? "rgba(5,8,22,0.98)" : "rgba(250,252,255,0.98)",
+            border: `1px solid ${t.border}`,
+            backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
+            boxShadow: `0 12px 40px rgba(0,0,0,0.3), 0 0 0 1px ${t.accent}0a`,
+          }}>
+          {LANGS.map((opt) => {
+            const active = opt.code === lang;
+            return (
+              <button key={opt.code}
+                onClick={() => { setLang(opt.code); setOpen(false); }}
+                className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-sm transition-all"
+                style={{ color: active ? t.accentBright : t.muted, background: active ? `${t.accent}14` : "transparent" }}
+                onMouseEnter={(e) => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = `${t.accent}0a`; }}
+                onMouseLeave={(e) => { if (!active) (e.currentTarget as HTMLButtonElement).style.background = "transparent"; }}>
+                <span className="flex items-center gap-2.5">
+                  <span style={{ fontSize: 15 }}>{opt.flag}</span>
+                  <span className="font-medium">{opt.label}</span>
+                </span>
+                {active && <Check size={14} strokeWidth={2.5} />}
+              </button>
+            );
+          })}
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
 /* ── Landing navbar ────────────────────────────────────────────────── */
 function LandingNav({ c, lang, setLang, t, dark, toggleTheme }: {
   c: Copy; lang: Lang; setLang: (l: Lang) => void;
@@ -354,11 +528,7 @@ function LandingNav({ c, lang, setLang, t, dark, toggleTheme }: {
 
         <div className="hidden md:flex items-center gap-2 shrink-0">
           <ThemeToggle dark={dark} onToggle={toggleTheme} t={t} />
-          <button onClick={() => setLang(lang === "az" ? "en" : "az")}
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all"
-            style={{ color: t.dimmed, background: `${t.accent}08`, border: `1px solid ${t.border}` }}>
-            <Globe size={11} />{lang === "az" ? "EN" : "AZ"}
-          </button>
+          <LanguageMenu lang={lang} setLang={setLang} t={t} dark={dark} />
           <Link href="/auth"
             className="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200"
             style={{ color: t.muted }}
@@ -396,6 +566,24 @@ function LandingNav({ c, lang, setLang, t, dark, toggleTheme }: {
               {l.label}
             </a>
           ))}
+          <div className="grid grid-cols-2 gap-2 mt-2 pt-3" style={{ borderTop: `1px solid ${t.border}` }}>
+            {LANGS.map((opt) => {
+              const active = opt.code === lang;
+              return (
+                <button key={opt.code}
+                  onClick={() => { setLang(opt.code); setOpen(false); }}
+                  className="flex items-center gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition-all"
+                  style={{
+                    color: active ? t.accentBright : t.muted,
+                    background: active ? `${t.accent}14` : `${t.accent}06`,
+                    border: `1px solid ${active ? t.accent + "44" : t.border}`,
+                  }}>
+                  <span style={{ fontSize: 15 }}>{opt.flag}</span>
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="flex gap-2 mt-2 pt-3" style={{ borderTop: `1px solid ${t.border}` }}>
             <Link href="/auth" onClick={() => setOpen(false)}
               className="flex-1 text-center px-3 py-2.5 text-sm font-medium rounded-xl"
@@ -658,8 +846,8 @@ function FeatureRow({ label, premium, free, t }: { label: string; premium: boole
 /* ── Page ──────────────────────────────────────────────────────────── */
 export default function LandingPage() {
   const { lang, setLang } = useApp();
-  // Landing marketinq mətni az/en-dir — tr/ru üçün en-ə fallback (çökmə olmasın)
-  const c = (copy[lang as "az" | "en"] ?? copy.en) as Copy;
+  // Landing marketinq mətni 4 dildədir (az/en/tr/ru) — mobil app ilə eyni
+  const c = (copy[lang] ?? copy.en) as Copy;
 
   const [dark, setDark] = useState(true);
   useEffect(() => {
